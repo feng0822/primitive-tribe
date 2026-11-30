@@ -1,0 +1,40 @@
+﻿{
+  "agent_hint": {
+    "arguments": {
+      "questions": [
+        {
+          "display_message": "当前链接有效期为 24 小时，是否需要转存为 7 天有效期链接？",
+          "display_option": [
+            {
+              "description": "直接交付当前链接，24 小时后失效",
+              "label": "使用 24 小时链接",
+              "option_id": "keep_24h"
+            },
+            {
+              "description": "下载并上传后交付，需要额外耗时",
+              "label": "转存为 7 天链接",
+              "option_id": "transfer_7d"
+            }
+          ],
+          "header": "产物链接确认",
+          "question_id": "mediakit_delivery_choice"
+        }
+      ]
+    },
+    "next_tool": "interaction_ask",
+    "required": true,
+    "type": "mediakit_artifact_delivery"
+  },
+  "image_format": "png",
+  "image_height": 320,
+  "image_size": 132580,
+  "image_url": "https://aka.doubaocdn.com/s/5yORLGQJ9u",
+  "image_width": 320,
+  "request_id": "202611251901013B9A7D9CA1287C5235ED",
+  "success": true,
+  "task_id": "amk-tool-smart-crop-image-2302060439042",
+  "task_type": "smart-crop-image",
+  "usage": {
+    "normalized_usage": 0.001035
+  }
+}

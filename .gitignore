@@ -1,0 +1,11 @@
+node_modules/
+dist/
+_shots/
+_backup/
+.creative-design/
+assets-hd/
+.tools/
+tests/*-result.json
+tests/*.png
+*.log
+.DS_Store

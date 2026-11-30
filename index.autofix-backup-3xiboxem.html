@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#6f3d20">
+  <title>原始人来了 · 部落复兴</title>
+  <style>
+    :root{--wood:#79431f;--wood-dark:#402511;--wood-light:#bd7a35;--cream:#fff8df;--paper:#fffdf3;--green:#68bd2b;--green-dark:#327414;--yellow:#ffc941;--red:#dc4c32;--ink:#4c311b;--shadow:0 4px 0 rgba(61,34,14,.5)}
+    *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden}body{display:flex;justify-content:center;background:#211b13;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}button{font:inherit;color:inherit;cursor:pointer;border:0}button:disabled{cursor:not-allowed;filter:grayscale(.65);opacity:.66}button:focus-visible{outline:3px solid #fff;outline-offset:2px}button:active:not(:disabled){transform:translateY(2px)}input{font:inherit}svg{display:block}img{-webkit-user-drag:none}button svg{pointer-events:none}[hidden]{display:none!important}
+    .game{position:relative;isolation:isolate;width:100%;height:100%;height:100dvh;overflow:hidden;background-image:url("assets/village-bg.jpg");background-repeat:no-repeat;background-size:auto 200%;background-position:center bottom;transition:background-position .2s}
+    .game[data-view="field"]{background-position:center top}
+    .game::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(255,241,171,.05),transparent 45%,rgba(44,69,20,.08))}
+    @media(min-width:560px) and (min-height:700px){body{align-items:center;padding:16px;background:radial-gradient(circle at 50% 20%,#52452a,#181711 75%)}.game{width:480px;height:min(900px,calc(100dvh - 32px));border:5px solid #533419;border-radius:24px;box-shadow:0 24px 70px #000a}}
+    .hud{position:absolute;z-index:20;left:0;right:0;top:0;padding:7px 8px 8px;background:linear-gradient(#a86032,#78411f);border-bottom:4px solid #4c2b16;box-shadow:0 3px 0 #d28a45,0 5px 12px #3a250c55;color:#fff8dc}
+    .profile-row{height:39px;display:flex;align-items:center;gap:7px}.avatar{width:38px;height:38px;flex:none;border-radius:50%;object-fit:cover;object-position:50% 18%;background:#f5cf69;border:3px solid #f9d573;box-shadow:0 2px 0 #4c2b16}.player{min-width:113px}.player-name{font-weight:1000;font-size:14px;line-height:16px;text-shadow:0 2px #4c2b16}.population{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:900}.pop-track{display:inline-block;width:64px;height:9px;padding:1px;background:#3b2819;border-radius:6px;box-shadow:inset 0 1px 2px #0008}.pop-fill{height:100%;border-radius:5px;background:linear-gradient(#a4e64d,#5caf25);transition:width .25s}.hud-spacer{flex:1}.tribe-level{font-size:11px;font-weight:900;text-align:right;line-height:1.25;text-shadow:0 1px #4c2b16}.small-settings{width:32px;height:32px;padding:6px;border-radius:50%;background:linear-gradient(#e5aa53,#9b5a29);border:2px solid #542f17;box-shadow:0 2px 0 #3d230f}.small-settings svg{width:100%;height:100%}
+    .resources{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px}.resource{min-width:0;display:flex;align-items:center;gap:3px;padding:3px 4px 4px;background:#56351f;border:2px solid #c48343;border-radius:14px;box-shadow:inset 0 1px 2px #25170c}.resource-icon{width:22px;height:22px;flex:none;filter:drop-shadow(0 1px 0 #0007)}.resource-info{min-width:0;flex:1}.resource-num{display:block;overflow:hidden;font-size:10px;font-weight:1000;line-height:12px;white-space:nowrap;text-overflow:ellipsis;text-shadow:0 1px #2d1b0d}.resource-track{height:6px;padding:1px;background:#2d2519;border-radius:5px}.resource-fill{height:100%;border-radius:4px;background:linear-gradient(#b8ee59,#61b72c);transition:width .3s}
+    .side-actions{position:absolute;z-index:15;right:7px;top:124px;display:flex;flex-direction:column;gap:9px}.side-btn{position:relative;width:56px;height:58px;padding:5px 3px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:9px;color:#fff8d5;background:linear-gradient(#e4a843,#a65b25);border:3px solid #633819;box-shadow:inset 0 0 0 2px #f7ca72,0 4px 0 #472711,0 5px 8px #26330b55;text-shadow:0 2px #633819;font-size:11px;font-weight:1000}.side-btn svg{width:29px;height:29px;margin-bottom:1px}.notify{position:absolute;right:-5px;top:-6px;width:16px;height:16px;border-radius:50%;background:#e83f2e;border:2px solid #fff3c7;box-shadow:0 2px 0 #77301c;animation:pulse 1.5s infinite}@keyframes pulse{50%{transform:scale(1.15)}}
+    .task-entry{position:absolute;z-index:15;left:8px;bottom:111px;width:62px;padding:0;background:transparent;color:#fff;font-size:11px;font-weight:1000;text-shadow:0 2px #4b2c17}.task-entry img{display:block;width:58px;height:58px;margin:auto;border-radius:50%;object-fit:cover;object-position:50% 15%;background:#f4c55c;border:3px solid #ffe18a;box-shadow:0 0 0 3px #6d3c1d,0 4px 0 #422512}.task-entry span{display:block;margin-top:3px}.task-entry .notify{right:-1px;top:-4px}
+    .scene{position:absolute;z-index:4;inset:105px 0 100px;overflow:hidden}.buildings,.nodes{position:absolute;inset:0}.game[data-view="village"] .nodes,.game[data-view="field"] .buildings{display:none}
+    .building{position:absolute;width:37%;height:34%;padding:0;background:transparent;text-align:center;filter:drop-shadow(0 5px 3px #29341355)}.building::before{content:"";position:absolute;z-index:-1;left:12%;right:12%;bottom:23%;height:18%;border-radius:50%;background:#33441d44;filter:blur(4px)}.building.love{left:1%;top:23%}.building.house{left:32%;top:43%;width:40%;height:38%}.building.warehouse{right:0;top:23%}.building-art{width:100%;height:75%;margin:auto;overflow:visible}.building-sign{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);min-width:105px;padding:4px 8px;border-radius:5px;background:linear-gradient(#c88c43,#8d5026);border:2px solid #593217;box-shadow:inset 0 0 0 1px #e8b667,0 3px 0 #432612;color:#fff8d7;font-size:12px;font-weight:1000;text-shadow:0 2px #593217;white-space:nowrap}.building:active .building-sign{transform:translateX(-50%)}.building-bubble{position:absolute;z-index:2;left:50%;top:-3%;transform:translateX(-50%);width:max-content;max-width:155px;padding:4px 7px;border-radius:12px;background:#fff9dc;border:2px solid #6a3b1c;box-shadow:0 2px 0 #4b2b15;color:#69401f;font-size:10px;font-weight:900;white-space:nowrap}.building-bubble::after{content:"";position:absolute;left:50%;bottom:-7px;border:5px solid transparent;border-top-color:#6a3b1c;transform:translateX(-50%)}
+    .nodes{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px 12px;padding:38px 61px 23px 24px}.resource-node{position:relative;min-height:120px;padding:0;background:transparent}.plot{position:absolute;left:50%;top:48%;width:105px;height:105px;transform:translate(-50%,-50%) rotate(45deg);border-radius:15px;background:linear-gradient(135deg,#b5df5b,#69a838);border:4px solid #e4f19a;box-shadow:0 0 0 3px #56812e,8px 10px 0 #446c2855;overflow:hidden}.plot::after{content:"";position:absolute;inset:8px;border:2px dashed #d5ec8c88;border-radius:9px}.resource-node .node-icon{position:absolute;z-index:2;left:50%;top:43%;width:65px;height:65px;transform:translate(-50%,-50%);filter:drop-shadow(0 5px 1px #35502166)}.node-name{position:absolute;z-index:3;left:50%;bottom:2%;transform:translateX(-50%);padding:4px 9px;background:linear-gradient(#c78a41,#8b4c23);border:2px solid #5b3419;border-radius:5px;box-shadow:0 3px 0 #462714;color:#fff9d9;font-size:12px;font-weight:1000;white-space:nowrap;text-shadow:0 2px #583117}.resource-node:active .node-name{transform:translateX(-50%)}.node-timer{position:absolute;z-index:4;left:50%;top:3%;transform:translateX(-50%);padding:4px 8px;border-radius:12px;background:#326f21dd;border:2px solid #eaf5ae;color:#fff;font-size:11px;font-weight:1000;white-space:nowrap}.worker-dot{position:absolute;z-index:3;left:23%;bottom:22%;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#ffdf8c;border:2px solid #6e3d1d;font-size:17px;animation:bob 1s infinite alternate}@keyframes bob{to{transform:translateY(-5px)}}
+    .guide-dock{position:absolute;z-index:18;left:0;right:0;bottom:0;min-height:100px;padding:10px 9px 20px;display:flex;align-items:center;gap:7px;background:linear-gradient(#aa6936,#704020);border-top:4px solid #4d2b16;box-shadow:0 -3px 0 #cf904e;color:#fff8dc}.guide-dock img{width:54px;height:62px;flex:none;object-fit:cover;object-position:50% 15%;border-radius:10px;border:2px solid #f2c56c;background:#f4d785}.guide-copy{flex:1;min-width:0}.guide-text{font-size:12px;font-weight:900;line-height:1.35;text-shadow:0 2px #4c2b16}.tribe-progress{margin-top:6px;font-size:10px;font-weight:800;color:#ffe598}.view-btn{flex:none;min-width:83px;padding:11px 9px;border-radius:18px;background:linear-gradient(#96db43,#56a824);border:3px solid #356915;box-shadow:inset 0 0 0 2px #c3ef7c,0 4px 0 #315612;color:#fff;font-size:13px;font-weight:1000;text-shadow:0 2px #3e7519}.save-dot{position:absolute;right:12px;bottom:5px;font-size:9px;font-weight:700;color:#f3d7a0;opacity:.85}
+    .toast{position:absolute;z-index:100;left:50%;top:118px;transform:translate(-50%,-12px);width:max-content;max-width:88%;padding:9px 15px;border-radius:18px;background:#3d2b1eee;border:2px solid #ffe39a;color:#fff9df;font-size:12px;font-weight:800;text-align:center;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}
+    .modal-backdrop{position:absolute;z-index:50;inset:0;display:flex;align-items:flex-end;justify-content:center;background:rgba(30,27,15,.66);backdrop-filter:blur(1px)}.sheet{position:relative;width:100%;max-height:89%;display:flex;flex-direction:column;overflow:hidden;background:var(--paper);border:4px solid #633817;border-bottom:0;border-radius:14px 14px 0 0;box-shadow:0 -5px 0 #c88942,0 -15px 35px #1d1a1044;animation:sheetIn .18s ease-out}@keyframes sheetIn{from{transform:translateY(35px);opacity:.3}}.sheet.compact{max-height:76%}.sheet-title{position:relative;flex:none;min-height:49px;padding:12px 52px 10px 16px;background:linear-gradient(#ffdc63,#eeb43a);border-bottom:3px solid #9f6028;color:#653817;font-size:20px;font-weight:1000;text-align:center;text-shadow:0 1px #fff0a6}.close-btn{position:absolute;right:8px;top:6px;width:35px;height:35px;padding:8px;border-radius:50%;background:linear-gradient(#c9793b,#82431e);border:3px solid #593015;box-shadow:inset 0 0 0 1px #e7ad62;color:#fff}.close-btn svg{width:100%;height:100%}.sheet-body{min-height:0;overflow:auto;overscroll-behavior:contain}.sheet-footer{flex:none;padding:10px 13px 14px;background:#fff8df;border-top:2px solid #e7cd92}.green-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;padding:8px 18px;border-radius:18px;background:linear-gradient(#99df48,#58ad25);border:3px solid #397417;box-shadow:inset 0 0 0 2px #c8ef8d,0 4px 0 #356315;color:#fff;font-size:14px;font-weight:1000;text-shadow:0 2px #437c1d}.green-btn.wide{width:100%}.green-btn.small{min-height:31px;padding:4px 11px;border-width:2px;box-shadow:inset 0 0 0 1px #c8ef8d,0 3px 0 #356315;font-size:11px}.wood-btn{padding:7px 11px;border-radius:9px;background:#e5bd79;border:2px solid #79502b;box-shadow:0 2px 0 #573719;font-size:12px;font-weight:900}.hint{margin:8px 0 0;color:#896a43;font-size:11px;line-height:1.5;text-align:center}.cost{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:9px 0}.cost-item{display:inline-flex;align-items:center;gap:3px;padding:4px 7px;border-radius:10px;background:#f3e4bd;font-size:12px;font-weight:900}.cost-item svg{width:19px;height:19px}.bad{color:#c63d2b}.good{color:#3f8a22}.section-label{margin:10px 12px 6px;color:#8b6134;font-size:12px;font-weight:1000}
+    .gather-scene{position:relative;height:245px;overflow:hidden;background:linear-gradient(#a5d958,#73b543)}.gather-scene::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 20% 15%,#e4f3a0 0 3px,transparent 4px),radial-gradient(ellipse at 80% 70%,#4d962e 0 3px,transparent 4px);background-size:52px 44px,63px 59px;opacity:.45}.gather-plot{position:absolute;left:50%;top:51%;width:135px;height:135px;transform:translate(-50%,-50%) rotate(45deg);border-radius:18px;background:#8fc94d;border:5px solid #d9ed8b;box-shadow:0 0 0 4px #5c9135,10px 12px 0 #4f7f3355}.gather-icon{position:absolute;z-index:2;left:50%;top:45%;width:92px;height:92px;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 1px #3b632a55)}.gather-worker{position:absolute;z-index:3;left:35%;bottom:17%;font-size:34px;animation:bob .8s infinite alternate}.gather-countdown{position:absolute;z-index:4;left:50%;bottom:10px;transform:translateX(-50%);padding:5px 13px;border-radius:15px;background:#315f25dd;border:2px solid #e4f4a4;color:#fff;font-size:13px;font-weight:1000;white-space:nowrap}.gather-controls{padding:12px 14px 15px}.worker-label{text-align:center;font-size:14px;font-weight:1000}.worker-label output{color:#428a1d;font-size:21px}.range-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:9px;margin:12px 0}input[type="range"]{width:100%;accent-color:#62b52b;cursor:pointer}.gather-stats{display:flex;justify-content:space-around;padding:8px;border-radius:9px;background:#f5e9c8;color:#6e4b29;font-size:12px;font-weight:900}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:9px 12px 0;background:#f2dfae}.tab{padding:9px 5px;background:#d7b878;border:2px solid #9d733c;border-bottom:0;border-radius:9px 9px 0 0;color:#765126;font-size:13px;font-weight:1000}.tab.active{background:#fffdf3;color:#4f8d25}.task-list{padding:0 12px 12px}.task-row{display:flex;align-items:center;gap:9px;padding:12px 0;border-bottom:2px dashed #e2cfa1}.task-medal{flex:none;width:37px;height:37px;display:grid;place-items:center;border-radius:50%;background:#f2c34f;border:2px solid #a56a29;font-size:20px}.task-copy{flex:1;min-width:0}.task-name{font-size:13px;font-weight:1000}.task-reward{margin-top:3px;color:#8d6c41;font-size:11px}.task-status{font-size:11px;font-weight:900;color:#8b6c42}.task-footer{text-align:center;color:#7b5934;font-size:12px;font-weight:900}
+    .love-scene{position:relative;height:300px;overflow:hidden;background:linear-gradient(#b8df70,#75b447)}.love-scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42px;background:#5b9836}.love-guide{position:absolute;z-index:2;left:50%;bottom:0;width:245px;height:285px;transform:translateX(-50%);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 2px #3c672c55)}.love-bubble{position:absolute;z-index:3;left:12px;top:15px;max-width:190px;padding:10px 12px;border-radius:14px;background:#fff9e4;border:3px solid #81512a;box-shadow:0 3px 0 #5d371d;font-size:12px;font-weight:900;line-height:1.45}.love-info{padding:12px 14px}.love-info h3{margin:0 0 5px;text-align:center;font-size:15px}.love-info p{margin:5px 0;text-align:center;font-size:12px;line-height:1.5}
+    .storage-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}.storage-cell{display:flex;align-items:center;gap:6px;padding:8px;background:#f3e5be;border:2px solid #d3b67a;border-radius:9px;font-size:12px;font-weight:900}.storage-cell svg{width:27px;height:27px}.collection-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:0 12px 12px}.collection{padding:8px 3px;text-align:center;border:2px solid #ddc28a;border-radius:8px;background:#f6ebcb;font-size:10px;font-weight:900}.collection-icon{width:38px;height:38px;margin:0 auto 5px;display:grid;place-items:center;border-radius:50%;background:#d5c49b;color:#766649;font-size:20px}.collection.unlocked{background:#fff3bc;border-color:#c38e31}.collection.unlocked .collection-icon{background:#ffd65f;color:#704218}.capacity-wrap{padding:0 13px 12px;font-size:12px;font-weight:900}.capacity-track{height:13px;margin-top:5px;padding:2px;border-radius:8px;background:#543a24}.capacity-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,#77c735,#b3e75a)}
+    .dragon-scene{position:relative;height:280px;overflow:hidden;background:#6fa344}.dragon-scene img{width:100%;height:100%;object-fit:cover;object-position:center 48%}.dragon-status{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:max-content;max-width:90%;padding:6px 12px;border-radius:15px;background:#365425dd;border:2px solid #f0e2a2;color:#fff;font-size:12px;font-weight:1000}.explore-options{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:12px}.explore-option{padding:10px 4px;border-radius:12px;background:#f0dfb4;border:2px solid #a57b41;box-shadow:0 3px 0 #775028;font-size:11px;font-weight:900}.explore-option strong{display:block;margin-bottom:5px;color:#43821f;font-size:16px}.explore-option small{display:block;margin-top:4px;color:#8d673c;font-size:9px}
+    .raid-scene{padding:18px 14px;background:linear-gradient(#b6dc72,#7eb44d)}.raid-versus{display:flex;align-items:center;justify-content:center;gap:13px}.fighter{width:95px;text-align:center;font-size:12px;font-weight:1000}.fighter img,.fighter .enemy{display:block;width:76px;height:76px;margin:0 auto 6px;border-radius:50%;border:4px solid #fff1b0;box-shadow:0 0 0 3px #6b401f;background:#e8b05b}.fighter img{object-fit:cover;object-position:50% 15%}.enemy{display:grid!important;place-items:center;font-size:38px}.versus{font-size:25px;font-weight:1000;color:#a23a24;text-shadow:0 2px #fff1a4}.power-bar{height:22px;margin:18px 5px 4px;padding:3px;display:flex;overflow:hidden;border-radius:12px;background:#4c3623;border:2px solid #f4dfa1}.power-fill{background:linear-gradient(90deg,#8ed643,#54a925);border-radius:8px 0 0 8px;transition:width .3s}.power-text{text-align:center;color:#fff;font-size:12px;font-weight:1000;text-shadow:0 1px #385221}.raid-controls{padding:12px 14px}.raid-workers{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:10px;font-size:14px;font-weight:1000}.raid-workers strong{min-width:38px;text-align:center;color:#4c8b22;font-size:24px}.raid-note{text-align:center;color:#80603c;font-size:11px;line-height:1.5}
+    .upgrade{padding:16px 14px}.upgrade-icon{width:110px;height:90px;margin:0 auto 8px}.upgrade h3{margin:5px 0;text-align:center;font-size:16px}.upgrade p{font-size:12px;line-height:1.5}.reward-box{padding:22px 16px;text-align:center}.reward-big{font-size:54px}.reward-icon{width:70px;height:70px;margin:0 auto}.worker-dot svg{width:24px;height:24px}.gather-worker svg{width:42px;height:42px}.enemy svg{width:45px;height:45px}.collection-icon svg{width:26px;height:26px}.reward-box h3{margin:8px 0;color:#4c8d23}.reward-box p{font-size:12px;line-height:1.7}.settings{padding:15px}.settings-note{padding:12px;border-radius:9px;background:#f2e4c2;font-size:12px;line-height:1.7}.danger-btn{width:100%;margin-top:14px;padding:9px;border-radius:10px;background:#f1d1b9;border:2px solid #ad5a3a;color:#a13e29;font-size:12px;font-weight:1000}
+    @media(max-height:690px){.hud{padding-top:4px}.profile-row{height:34px}.avatar{width:33px;height:33px}.resources{margin-top:3px}.scene{top:94px;bottom:86px}.side-actions{top:109px;gap:6px}.side-btn{width:49px;height:49px}.side-btn svg{width:23px;height:23px}.task-entry{bottom:93px}.guide-dock{min-height:86px;padding-top:6px}.guide-dock img{width:45px;height:52px}.guide-text{font-size:11px}.gather-scene{height:195px}.love-scene{height:240px}.love-guide{height:230px}.dragon-scene{height:215px}.nodes{padding-top:20px}.plot{width:88px;height:88px}.resource-node .node-icon{width:55px;height:55px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  </style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <symbol id="i-wood" viewBox="0 0 64 64"><path d="M15 50 44 13l9 7-29 37z" fill="#9c592c" stroke="#4c2d18" stroke-width="3"/><path d="m10 43 30-37 9 7-30 37z" fill="#bd7740" stroke="#4c2d18" stroke-width="3"/><path d="m16 42 25-30M23 49l25-30" stroke="#e3a76a" stroke-width="3"/><circle cx="19" cy="47" r="5" fill="#e6b579" stroke="#4c2d18" stroke-width="2"/></symbol>
+    <symbol id="i-stone" viewBox="0 0 64 64"><path d="m10 47 5-25 17-13 19 12 5 27-22 9z" fill="#8f9893" stroke="#46534e" stroke-width="3"/><path d="m15 22 19 8 17-9M34 30v27" fill="none" stroke="#c3cbc2" stroke-width="3"/><path d="m10 47 24-17 22 18-22 9z" fill="#77847b" opacity=".7"/></symbol>
+    <symbol id="i-meat" viewBox="0 0 64 64"><path d="m18 45-7 7m4-11-8 3m9 0-1 8" stroke="#f4e4c0" stroke-width="7" stroke-linecap="round"/><path d="M17 43C5 31 17 12 32 12s24 13 20 26-19 16-30 9z" fill="#d85e4c" stroke="#743528" stroke-width="3"/><path d="M23 37c-5-8 2-17 11-17" fill="none" stroke="#f58b71" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="31" r="6" fill="#f6c29b"/></symbol>
+    <symbol id="i-egg" viewBox="0 0 64 64"><path d="M33 6c-11 0-23 24-23 37 0 10 9 15 22 15s23-5 23-15C55 30 44 6 33 6z" fill="#fff1c8" stroke="#8c663b" stroke-width="3"/><path d="M20 43c-3-8 3-23 8-28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="41" cy="38" r="3" fill="#d9bb7d"/><circle cx="29" cy="48" r="2" fill="#d9bb7d"/></symbol>
+    <symbol id="i-people" viewBox="0 0 64 64"><circle cx="32" cy="17" r="10" fill="#e9ae70" stroke="#603a22" stroke-width="3"/><path d="M14 56c0-18 6-28 18-28s18 10 18 28" fill="#b86a37" stroke="#603a22" stroke-width="3"/><path d="m20 39 12 8 12-8" fill="none" stroke="#f0cf8d" stroke-width="4"/></symbol>
+    <symbol id="i-house" viewBox="0 0 160 130"><ellipse cx="80" cy="117" rx="67" ry="9" fill="#3e4f24" opacity=".3"/><path d="M28 63h104v53H28z" fill="#a96432" stroke="#59361f" stroke-width="5"/><path d="M19 64 80 13l62 51z" fill="#d7a248" stroke="#633c20" stroke-width="6"/><path d="m30 57 50-37 52 37M44 59l36-27 39 27" fill="none" stroke="#f0c56c" stroke-width="5"/><path d="M66 116V79c0-18 29-18 29 0v37" fill="#55351f" stroke="#3f2919" stroke-width="4"/><path d="M36 75h18v19H36zm71 0h17v19h-17z" fill="#83b6a0" stroke="#59361f" stroke-width="4"/><path d="M44 116V67m72 49V67M57 116V69m46 47V69" stroke="#75431f" stroke-width="4"/><path d="m62 22 9-14 9 13 10-15 9 17" fill="none" stroke="#f4e4bd" stroke-width="7" stroke-linecap="round"/><path d="M24 118h113" stroke="#4e321d" stroke-width="6" stroke-linecap="round"/></symbol>
+    <symbol id="i-love" viewBox="0 0 160 130"><ellipse cx="79" cy="117" rx="66" ry="9" fill="#3e4f24" opacity=".3"/><path d="M33 67h94v48H33z" fill="#b77b3e" stroke="#603b20" stroke-width="5"/><path d="M19 70C24 25 53 9 80 9s57 16 62 61z" fill="#e0b554" stroke="#68401f" stroke-width="6"/><path d="M32 57c12-25 29-33 48-33s38 9 49 33M41 47l11 20m7-32 8 32m15-39v39m19-31-8 31m27-19-11 20" fill="none" stroke="#f3d57b" stroke-width="5"/><path d="M66 115V83c0-20 29-20 29 0v32" fill="#57361f" stroke="#422919" stroke-width="4"/><path d="M80 58C61 44 47 60 80 80c33-20 19-36 0-22z" fill="#e66a65" stroke="#7c382d" stroke-width="3"/><path d="M29 116h103" stroke="#50321d" stroke-width="6" stroke-linecap="round"/></symbol>
+    <symbol id="i-warehouse" viewBox="0 0 160 130"><ellipse cx="80" cy="117" rx="68" ry="9" fill="#3e4f24" opacity=".3"/><path d="M25 55h111v61H25z" fill="#a9763d" stroke="#5c3b21" stroke-width="5"/><path d="M17 57 39 25h84l22 32z" fill="#d2a052" stroke="#603b20" stroke-width="6"/><path d="M33 65h95M33 80h95M33 96h95M48 57v59m64-59v59" stroke="#765027" stroke-width="5"/><path d="M65 74h31v42H65z" fill="#624025" stroke="#422b19" stroke-width="4"/><path d="m39 25 9-15m66 15-9-15" stroke="#f0e0b5" stroke-width="8" stroke-linecap="round"/><path d="M57 44c-8-12 6-25 19-17 15-10 31 4 23 17-11 9-31 9-42 0z" fill="#d96650" stroke="#753a29" stroke-width="4"/><circle cx="78" cy="36" r="6" fill="#f2bf8f"/><path d="M22 117h117" stroke="#4d321e" stroke-width="6" stroke-linecap="round"/></symbol>
+    <symbol id="i-dragon" viewBox="0 0 64 64"><path d="m17 29-12-8 6 16m36-8 12-8-6 16" fill="#e79a3c" stroke="#74451f" stroke-width="3"/><path d="M16 45c0-21 7-32 17-32s17 11 17 32c0 9-8 13-17 13s-17-4-17-13z" fill="#efab42" stroke="#74451f" stroke-width="3"/><path d="m23 15-2-11 10 8m11 3 2-11-10 8" fill="#f4dfad" stroke="#74451f" stroke-width="3"/><circle cx="26" cy="32" r="3" fill="#3d2c1d"/><circle cx="41" cy="32" r="3" fill="#3d2c1d"/><path d="m28 44 5 3 6-3" fill="none" stroke="#74451f" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="i-task" viewBox="0 0 64 64"><path d="M15 8h34v49H15z" fill="#fff0c4" stroke="#71451f" stroke-width="4"/><path d="M24 8V3h16v5" fill="#cf8b3e" stroke="#71451f" stroke-width="3"/><path d="m22 26 5 5 8-10m-13 22 5 5 8-10M40 26h5m-5 17h5" fill="none" stroke="#6b9c35" stroke-width="4" stroke-linecap="round"/></symbol>
+    <symbol id="i-swords" viewBox="0 0 64 64"><path d="m12 7 39 40m0-40L13 47" stroke="#eef0df" stroke-width="8" stroke-linecap="round"/><path d="m12 7 39 40m0-40L13 47" stroke="#725034" stroke-width="3" stroke-linecap="round"/><path d="m7 42 15 15m35-15L42 57M10 55l-5 5m49-5 5 5" stroke="#d7a145" stroke-width="6" stroke-linecap="round"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 64 64"><path d="m27 5 10 0 2 8 7 3 8-3 5 9-6 6v8l6 6-5 9-8-3-7 3-2 8H27l-2-8-7-3-8 3-5-9 6-6v-8l-6-6 5-9 8 3 7-3z" fill="#f1d49a" stroke="#694421" stroke-width="3"/><circle cx="32" cy="32" r="10" fill="#8b5b31" stroke="#694421" stroke-width="3"/></symbol>
+    <symbol id="i-close" viewBox="0 0 32 32"><path d="m8 8 16 16M24 8 8 24" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+<main class="game" id="game" data-view="village">
+  <header class="hud">
+    <div class="profile-row">
+      <img class="avatar" src="assets/guide.jpg" alt="部落酋长头像">
+      <div class="player"><div class="player-name">酋长</div><div class="population"><span id="population">5/10</span><span class="pop-track"><span class="pop-fill" id="pop-fill" style="display:block;width:50%"></span></span></div></div>
+      <div class="hud-spacer"></div><div class="tribe-level" id="tribe-level">1级部落<br>大屋 Lv.1</div>
+      <button class="small-settings" data-action="settings" aria-label="设置"><svg><use href="#i-settings"/></svg></button>
+    </div>
+    <div class="resources" id="resources"></div>
+  </header>
+
+  <nav class="side-actions" aria-label="部落功能">
+    <button class="side-btn" data-action="warehouse"><svg><use href="#i-warehouse"/></svg><span>仓库</span></button>
+    <button class="side-btn" data-action="raid"><svg><use href="#i-swords"/></svg><span>抢夺</span><i class="notify"></i></button>
+    <button class="side-btn" data-action="dragon"><svg><use href="#i-dragon"/></svg><span>神龙</span><i class="notify" id="dragon-notify"></i></button>
+  </nav>
+
+  <button class="task-entry" data-action="tasks" aria-label="打开任务"><img src="assets/guide.jpg" alt=""><span>任务</span><i class="notify" id="task-notify"></i></button>
+
+  <section class="scene" aria-label="部落场景">
+    <div class="buildings" id="buildings">
+      <button class="building love" data-action="love"><span class="building-bubble" id="love-bubble">鸟蛋和肉够啦</span><svg class="building-art" viewBox="0 0 160 130"><use href="#i-love"/></svg><span class="building-sign" id="love-sign">爱的小屋 Lv.1</span></button>
+      <button class="building warehouse" data-action="warehouse"><span class="building-bubble" id="warehouse-bubble">升级可提升容量</span><svg class="building-art" viewBox="0 0 160 130"><use href="#i-warehouse"/></svg><span class="building-sign" id="warehouse-sign">仓库 Lv.1</span></button>
+      <button class="building house" data-action="house"><span class="building-bubble" id="house-bubble">大屋满级才能造人</span><svg class="building-art" viewBox="0 0 160 130"><use href="#i-house"/></svg><span class="building-sign" id="house-sign">大屋 Lv.1</span></button>
+    </div>
+    <div class="nodes" id="nodes"></div>
+  </section>
+
+  <footer class="guide-dock">
+    <img src="assets/guide.jpg" alt="红发部落向导">
+    <div class="guide-copy"><div class="guide-text" id="guide-text">给够鸟蛋和肉，我们就可以造人啦！</div><div class="tribe-progress" id="tribe-progress"></div></div>
+    <button class="view-btn" id="view-btn" data-action="field">去采集</button><span class="save-dot">自动保存</span>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div id="modal-root"></div>
+</main>
+<script>
+(() => {
+  'use strict';
+  const SAVE_KEY = 'primitiveTribeReboot_v1';
+  const FOOD_PER_PERSON = 15;
+  const RESOURCES = [
+    {key:'wood',name:'木材',icon:'i-wood',seconds:12,unit:10},
+    {key:'stone',name:'石头',icon:'i-stone',seconds:15,unit:10},
+    {key:'meat',name:'肉',icon:'i-meat',seconds:18,unit:10},
+    {key:'egg',name:'鸟蛋',icon:'i-egg',seconds:21,unit:10}
+  ];
+  const EXPLORES = [
+    {seconds:15,name:'15秒',multi:1},
+    {seconds:35,name:'35秒',multi:2},
+    {seconds:70,name:'70秒',multi:3}
+  ];
+  const TASKS = [
+    {id:'gather5',type:'daily',name:'采集总动员',desc:'累计采集 5 次',target:5,value:s=>s.stats.gathers,reward:{wood:60,stone:60}},
+    {id:'grow3',type:'daily',name:'部落添丁',desc:'累计新增 3 位族人',target:3,value:s=>s.stats.births,reward:{meat:60,egg:60}},
+    {id:'explore1',type:'daily',name:'神龙出发',desc:'完成 1 次探索',target:1,value:s=>s.stats.explores,reward:{meat:100,egg:100}},
+    {id:'win1',type:'all',name:'初战告捷',desc:'赢得 1 次部落抢夺',target:1,value:s=>s.stats.wins,reward:{wood:120,stone:120}},
+    {id:'win3',type:'all',name:'部落卫士',desc:'赢得 3 次部落抢夺',target:3,value:s=>s.stats.wins,reward:{meat:150,egg:150}}
+  ];
+  const DEFAULT = () => ({version:1,resources:{wood:80,stone:70,meat:90,egg:90},population:5,house:1,warehouse:1,love:1,jobs:{},dragon:null,claimed:[],stats:{gathers:0,births:0,explores:0,wins:0,losses:0},lastSeen:Date.now()});
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const merge = (base,saved) => {
+    if(!saved || typeof saved !== 'object') return base;
+    Object.keys(base).forEach(k=>{
+      if(saved[k] === undefined) return;
+      if(base[k] && typeof base[k]==='object' && !Array.isArray(base[k])) base[k]=merge(base[k],saved[k]);
+      else if(typeof saved[k] === typeof base[k]) base[k]=saved[k];
+    });
+    return base;
+  };
+  let state = DEFAULT();
+  try { state=merge(state,JSON.parse(localStorage.getItem(SAVE_KEY)||'null')); } catch(e) {}
+  const ui = {modal:null,workers:2,raidWorkers:3,tab:'daily',view:'village'};
+  const $ = id => document.getElementById(id);
+  const icon = (id,cls='') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const fmt = n => {
+    n=Math.max(0,Math.floor(Number(n)||0));
+    if(n>=1e8) return (n/1e8).toFixed(n>=1e9?0:1).replace(/\.0$/,'')+'亿';
+    if(n>=1e4) return (n/1e4).toFixed(n>=1e5?0:1).replace(/\.0$/,'')+'万';
+    return String(n);
+  };
+  const time = s => {s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+  const cap = () => 500+(state.warehouse-1)*200;
+  const popCap = () => state.house*10;
+  const idle = () => Math.max(0,state.population-Object.values(state.jobs).reduce((n,j)=>n+(j.workers||0),0));
+  const costText = cost => Object.entries(cost).map(([k,v])=>`${RESOURCES.find(r=>r.key===k).name}×${v}`).join(' · ');
+  const canPay = cost => Object.entries(cost).every(([k,v])=>state.resources[k]>=v);
+  const pay = cost => { if(!canPay(cost)) return false; Object.entries(cost).forEach(([k,v])=>state.resources[k]-=v); return true; };
+  const gain = bundle => { Object.entries(bundle).forEach(([k,v])=>state.resources[k]=Math.min(cap(),state.resources[k]+v)); };
+  let toastTimer;
+  function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2400);}
+  function save(){state.lastSeen=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));}catch(e){}}
+  function remaining(end){return Math.max(0,Math.ceil((end-Date.now())/1000));}
+  function jobReward(job){const r=RESOURCES.find(x=>x.key===job.resource);return r.unit*job.workers*(1+Math.floor((r.seconds-12)/6));}
+
+  function settle(silent=false){
+    const now=Date.now();let messages=[];
+    Object.entries({...state.jobs}).forEach(([key,job])=>{
+      if(now>=job.end){const r=RESOURCES.find(x=>x.key===job.resource);const reward=jobReward(job);gain({[job.resource]:reward});state.stats.gathers++;messages.push(`${r.name}采集完成 +${reward}`);delete state.jobs[key];}
+    });
+    if(state.dragon && now>=state.dragon.end){
+      const m=state.dragon.multi;gain({wood:60*m,stone:45*m,meat:70*m,egg:70*m});state.stats.explores++;messages.push(`神龙归来，四资源奖励×${m} 已入库`);state.dragon=null;
+    }
+    if(messages.length){save();if(!silent)toast(messages[messages.length-1]);}
+    return messages;
+  }
+
+  function render(){
+    $('game').dataset.view=ui.view;
+    $('view-btn').textContent=ui.view==='village'?'去采集':'回部落';
+    $('view-btn').dataset.action=ui.view==='village'?'field':'village';
+    $('guide-text').textContent=ui.view==='village'?'给够鸟蛋和肉，我们就可以造人啦！':'派族人采集吧，完成后资源会自动入库。';
+    $('population').textContent=`人口 ${state.population}/${popCap()}`;
+    $('pop-fill').style.width=Math.min(100,state.population/popCap()*100)+'%';
+    $('tribe-level').innerHTML=`${state.house}级部落<br>大屋 Lv.${state.house}`;
+    $('resources').innerHTML=RESOURCES.map(r=>`<div class="resource" title="${r.name}容量 ${state.resources[r.key]}/${cap()}">${icon(r.icon,'resource-icon')}<div class="resource-info"><span class="resource-num">${fmt(state.resources[r.key])}</span><div class="resource-track"><div class="resource-fill" style="width:${Math.min(100,state.resources[r.key]/cap()*100)}%"></div></div></div></div>`).join('');
+    $('love-sign').textContent=`爱的小屋 Lv.${state.love}`;
+    $('love-bubble').textContent=state.population>=popCap()?'大屋满级才能造人':`造人 肉×${FOOD_PER_PERSON} 鸟蛋×${FOOD_PER_PERSON}`;
+    $('warehouse-sign').textContent=`仓库 Lv.${state.warehouse}`;
+    $('warehouse-bubble').textContent=state.warehouse>=5?'仓库已满级':`升级 ${costText(houseCost('warehouse'))}`;
+    $('house-sign').textContent=`大屋 Lv.${state.house}`;
+    $('house-bubble').textContent=state.house>=5?'大屋已满级':`升级 ${costText(houseCost('house'))}`;
+    $('nodes').innerHTML=RESOURCES.map(r=>{
+      const j=state.jobs[r.key];
+      return `<button class="resource-node" data-action="gather" data-key="${r.key}" aria-label="采集${r.name}"><span class="plot"></span>${icon(r.icon,'node-icon')}${j?`<span class="worker-dot">${icon('i-people')}</span><span class="node-timer" data-job-timer="${r.key}">${time(remaining(j.end))}</span>`:''}<span class="node-name">${r.name} Lv.${Math.min(9,1+Math.floor(state.stats.gathers/6))}</span></button>`;
+    }).join('');
+    $('task-notify').hidden=!TASKS.some(t=>taskProgress(t)>=t.target&&!state.claimed.includes(t.id));
+    $('dragon-notify').hidden=!!state.dragon;
+    $('tribe-progress').textContent=`空闲 ${idle()} 人 · 采集 ${state.stats.gathers} 次 · 胜利 ${state.stats.wins} 次 · 容量 ${cap()}`;
+    if(ui.modal) renderModal();
+  }
+
+  function houseCost(type){
+    const l=state[type];
+    return type==='house'?{wood:130*l,stone:120*l}:{wood:90*l,stone:100*l};
+  }
+  function taskProgress(t){return Math.min(t.target,Math.floor(t.value(state)||0));}
+  function taskList(){return TASKS.filter(t=>t.type===ui.tab);}
+
+  function sheet(title,body,cls=''){
+    return `<div class="modal-backdrop" data-action="close"><section class="sheet ${cls}" role="dialog" aria-modal="true" aria-label="${title}" data-stop><h2 class="sheet-title">${title}<button class="close-btn" data-action="close" aria-label="关闭">${icon('i-close')}</button></h2>${body}</section></div>`;
+  }
+  function costs(cost){return `<div class="cost">${Object.entries(cost).map(([k,v])=>`<span class="cost-item ${state.resources[k]<v?'bad':''}">${icon(RESOURCES.find(r=>r.key===k).icon)}${v}</span>`).join('')}</div>`;}
+
+  function renderModal(){
+    const m=ui.modal;if(!m){$('modal-root').innerHTML='';return;}
+    let html='';
+    if(m.type==='gather'){
+      const r=RESOURCES.find(x=>x.key===m.key),job=state.jobs[m.key],free=idle();
+      ui.workers=Math.max(1,Math.min(ui.workers,Math.max(1,free)));
+      const active=!!job;
+      const body=`<div class="sheet-body"><div class="gather-scene"><div class="gather-plot"></div>${icon(r.icon,'gather-icon')}<span class="gather-worker">${icon('i-people')}</span><span class="gather-countdown" id="gather-countdown">${active?'采集中 '+time(remaining(job.end)):'资源已成熟，可以采集'}</span></div><div class="gather-controls">${active?`<div class="worker-label">已派出 <strong>${job.workers}</strong> 人</div><div class="gather-stats"><span>本次约 +${jobReward(job)} ${r.name}</span><span>自动入库</span></div>`:`<div class="worker-label">采集人数 <output id="worker-value">${ui.workers}</output> 人</div><div class="range-row"><button class="green-btn small" data-action="worker-min">最少</button><input id="worker-range" type="range" min="1" max="${Math.max(1,free)}" value="${ui.workers}" aria-label="采集人数"><button class="green-btn small" data-action="worker-max">最多</button></div><div class="gather-stats"><span>空闲 ${free}/${state.population} 人</span><span>约 ${r.seconds} 秒</span><span>+${r.unit*(1+Math.floor((r.seconds-12)/6))}/人</span></div>`}</div></div><div class="sheet-footer">${active?`<button class="green-btn wide" data-action="close">继续打理部落</button>`:`<button class="green-btn wide" data-action="start-gather" data-key="${r.key}" ${free<1?'disabled':''}>${free<1?'没有空闲族人':'开始采集'}</button>`}<p class="hint">人数越多，本轮收获越多；采集期间族人会暂时忙碌。</p></div>`;
+      html=sheet(`1级${r.name}`,body,'compact');
+    }
+    if(m.type==='love'){
+      const full=state.population>=popCap(),food=state.resources.meat>=FOOD_PER_PERSON&&state.resources.egg>=FOOD_PER_PERSON;
+      const body=`<div class="sheet-body"><div class="love-scene"><div class="love-bubble">一男一女，再加上足够的食物，部落就会迎来新族人啦！</div><img class="love-guide" src="assets/guide.jpg" alt="红发部落向导"></div><div class="love-info"><h3>爱的小屋 Lv.${state.love}</h3><p>每次新增 1 位族人 · 当前人口 ${state.population}/${popCap()}</p>${costs({meat:FOOD_PER_PERSON,egg:FOOD_PER_PERSON})}<p class="${full?'bad':'good'}">${full?'大屋人口已满，请先升级大屋':food?'食物已经准备好啦':'食物不足，去采集肉和鸟蛋吧'}</p></div></div><div class="sheet-footer"><button class="green-btn wide" data-action="make-person" ${full||!food?'disabled':''}>造人</button></div>`;
+      html=sheet('爱的小屋',body);
+    }
+    if(m.type==='tasks'){
+      const list=taskList();
+      const body=`<div class="tabs"><button class="tab ${ui.tab==='all'?'active':''}" data-action="tab" data-tab="all">全部任务</button><button class="tab ${ui.tab==='daily'?'active':''}" data-action="tab" data-tab="daily">每日任务</button></div><div class="sheet-body"><div class="task-list">${list.map(t=>{const p=taskProgress(t),done=p>=t.target,claimed=state.claimed.includes(t.id);return `<div class="task-row"><div class="task-medal">${claimed?'✓':'★'}</div><div class="task-copy"><div class="task-name">${t.name}</div><div class="task-reward">${t.desc} · ${p}/${t.target}<br>奖励 ${costText(t.reward)}</div></div>${claimed?'<span class="task-status">已领取</span>':`<button class="green-btn small" data-action="claim" data-id="${t.id}" ${done?'':'disabled'}>${done?'领取':'未完成'}</button>`}</div>`;}).join('')}</div></div><div class="sheet-footer task-footer">领取奖励后可在次日重置每日任务</div>`;
+      html=sheet('成就',body,'compact');
+    }
+    if(m.type==='warehouse'){
+      const fullCap=state.warehouse>=5;
+      const badges=[['初次采集',state.stats.gathers>0,'i-wood'],['添丁进口',state.population>=6,'i-people'],['神龙归来',state.stats.explores>0,'i-dragon'],['部落卫士',state.stats.wins>0,'i-swords']];
+      const body=`<div class="sheet-body"><div class="storage-summary">${RESOURCES.map(r=>`<div class="storage-cell">${icon(r.icon)}<span>${r.name}<br>${fmt(state.resources[r.key])}</span></div>`).join('')}</div><div class="capacity-wrap">仓库容量 ${cap()} / 每种资源<div class="capacity-track"><div class="capacity-fill" style="width:${Math.min(100,Math.max(...Object.values(state.resources))/cap()*100)}%"></div></div></div><div class="section-label">部落纪念</div><div class="collection-grid">${badges.map(([name,on,iconId])=>`<div class="collection ${on?'unlocked':''}"><div class="collection-icon">${on?icon(iconId):'?'}</div>${name}</div>`).join('')}</div></div><div class="sheet-footer">${fullCap?'<p class="hint">仓库已经升至满级</p>':`${costs(houseCost('warehouse'))}<button class="green-btn wide" data-action="upgrade-warehouse" ${canPay(houseCost('warehouse'))?'':'disabled'}>升级仓库</button>`}</div>`;
+      html=sheet('仓库',body,'compact');
+    }
+    if(m.type==='house'||m.type==='upgrade-house'){
+      const full=state.house>=5,cost=houseCost('house');
+      const body=`<div class="sheet-body"><div class="upgrade"><svg class="upgrade-icon" viewBox="0 0 160 130"><use href="#i-house"/></svg><h3>大屋 Lv.${state.house}</h3><p>大屋决定部落的等级和人口上限。每升一级，人口上限增加 10 人；当前可容纳 ${popCap()} 人。</p>${full?'<p class="good">大屋已经升至满级。</p>':`<p>下一等级：Lv.${state.house+1} · 人口上限 ${popCap()+10}</p>${costs(cost)}`}</div></div>${full?'':`<div class="sheet-footer"><button class="green-btn wide" data-action="upgrade-house" ${canPay(cost)?'':'disabled'}>升级大屋</button></div>`}`;
+      html=sheet('大屋',body,'compact');
+    }
+    if(m.type==='dragon'){
+      const d=state.dragon;
+      const body=`<div class="sheet-body"><div class="dragon-scene"><img src="assets/dragon.jpg" alt="橙色幼龙趴在岩石上"><div class="dragon-status" id="dragon-status">${d?'探索中 · '+time(remaining(d.end)):'带上烤肉，出去探索吧！'}</div></div><div class="explore-options">${EXPLORES.map(e=>`<button class="explore-option" data-action="explore" data-multi="${e.multi}" ${d?'disabled':''}><strong>${e.name}</strong>四资源 ×${e.multi}<small>肉 -${30*e.multi} · 鸟蛋 -${30*e.multi}</small></button>`).join('')}</div></div><div class="sheet-footer"><p class="hint">探索完成后自动带回木材、石头、肉和鸟蛋；时长越久，奖励倍数越高。</p></div>`;
+      html=sheet('神龙',body);
+    }
+    if(m.type==='raid'){
+      const busy=idle(),power=Math.min(82,Math.round(ui.raidWorkers/(ui.raidWorkers+5)*100));
+      const body=`<div class="sheet-body"><div class="raid-scene"><div class="raid-versus"><div class="fighter"><img src="assets/guide.jpg" alt="我的部落">我的部落</div><div class="versus">VS</div><div class="fighter"><div class="enemy">${icon('i-swords')}</div>模拟部落</div></div><div class="power-bar"><div class="power-fill" style="width:${power}%"></div></div><div class="power-text">预估战力 ${power}% · 对手为本地模拟</div></div><div class="raid-controls"><div class="raid-workers"><button class="green-btn small" data-action="raid-minus">−</button><span>出战 <strong>${ui.raidWorkers}</strong> 人</span><button class="green-btn small" data-action="raid-plus">＋</button></div><p class="raid-note">出战人数越多，预估战力越高；胜负与奖励结算均在本机完成。<br>胜利：肉和鸟蛋 +100 · 失败：肉和鸟蛋 -30</p></div></div><div class="sheet-footer"><button class="green-btn wide" data-action="start-raid" ${busy<1?'disabled':''}>${busy<1?'没有空闲族人':'开始抢夺'}</button></div>`;
+      html=sheet('部落抢夺',body,'compact');
+    }
+    if(m.type==='reward'){
+      const won=m.result==='win';
+      const body=`<div class="sheet-body"><div class="reward-box"><div class="reward-big">${icon('i-swords','reward-icon')}</div><h3>${won?'抢夺成功！':'这次先撤退'}</h3><p>${m.text}<br>当前人口 ${state.population} · 空闲族人 ${idle()}</p><button class="green-btn" data-action="close">收下结果</button></div></div>`;
+      html=sheet(won?'战斗胜利':'战斗结束',body,'compact');
+    }
+    if(m.type==='settings'){
+      const body=`<div class="sheet-body"><div class="settings"><div class="settings-note"><strong>部落复兴 · 界面复刻版</strong><br>根据公开实机截图重排玩家界面，使用原创素材与自拟数值。<br><br>进度仅保存在当前浏览器，没有真实联网、充值或好友邀请。离线期间已完成的采集与探索会在下次打开时结算。</div><button class="danger-btn" data-action="reset">重置部落并清空本地存档</button></div></div>`;
+      html=sheet('设置',body,'compact');
+    }
+    $('modal-root').innerHTML=html;
+  }
+
+  function open(type,extra={}){ui.modal={type,...extra};renderModal();}
+  function close(){ui.modal=null;$('modal-root').innerHTML='';}
+  function startGather(key){
+    const r=RESOURCES.find(x=>x.key===key);if(state.jobs[key])return;
+    const workers=Math.min(ui.workers,idle());if(workers<1){toast('先让一些族人空闲下来');return;}
+    state.jobs[key]={resource:key,workers,start:Date.now(),end:Date.now()+r.seconds*1000};save();ui.view='field';close();render();toast(`${workers} 位族人出发采集${r.name}`);
+  }
+  function explore(multi){
+    if(state.dragon)return;
+    const e=EXPLORES.find(x=>x.multi===Number(multi)),cost={meat:30*e.multi,egg:30*e.multi};
+    if(!pay(cost)){toast('肉和鸟蛋不足，先采集一些食物');return;}
+    state.dragon={multi:e.multi,start:Date.now(),end:Date.now()+e.seconds*1000};save();render();toast('幼龙出发探索啦');
+  }
+  function upgrade(type){
+    if(state[type]>=5)return;const cost=houseCost(type);if(!pay(cost)){toast('资源不足');return;}
+    state[type]++;save();render();toast(type==='house'?`大屋升级！人口上限 ${popCap()}`:`仓库升级！容量 ${cap()}`);
+  }
+  function resetDailyIfNeeded(){const day=new Date().toDateString();if(state.dailyDay!==day){state.dailyDay=day;state.claimed=state.claimed.filter(id=>!TASKS.find(t=>t.id===id&&t.type==='daily'));}}
+  function claim(id){
+    const t=TASKS.find(x=>x.id===id);if(!t||state.claimed.includes(id)||taskProgress(t)<t.target)return;
+    gain(t.reward);state.claimed.push(id);save();render();toast('任务奖励已放入仓库');
+  }
+  function raidResult(){
+    const workers=ui.raidWorkers,chance=Math.min(.82,workers/(workers+5)),win=Math.random()<chance;
+    if(win){gain({meat:100,egg:100});state.stats.wins++;}else{state.resources.meat=Math.max(0,state.resources.meat-30);state.resources.egg=Math.max(0,state.resources.egg-30);state.stats.losses++;}
+    save();ui.modal={type:'reward',result:win?'win':'loss',text:win?'部落士气高涨，肉和鸟蛋各 +100。':'族人安全回来，肉和鸟蛋各损失 30。'};render();
+  }
+  function setWorkers(value){const max=Math.max(1,idle());ui.workers=Math.max(1,Math.min(max,value));const range=$('worker-range'),output=$('worker-value');if(range)range.value=ui.workers;if(output)output.value=ui.workers;}
+
+  $('game').addEventListener('input',e=>{if(e.target.id==='worker-range')setWorkers(Number(e.target.value));});
+  $('game').addEventListener('click',e=>{
+    const stop=e.target.closest('[data-stop]'),actionEl=e.target.closest('[data-action]');
+    if(stop&&(!actionEl||!stop.contains(actionEl)))return;
+    if(!actionEl){if(e.target.classList.contains('modal-backdrop'))close();return;}
+    const a=actionEl.dataset.action;
+    if(a==='close'){close();return;}
+    if(a==='field'||a==='village'){ui.view=a;close();render();return;}
+    if(a==='gather'){ui.workers=Math.min(2,Math.max(1,idle()));open('gather',{key:actionEl.dataset.key});return;}
+    if(a==='worker-min'){setWorkers(1);return;}
+    if(a==='worker-max'){setWorkers(idle());return;}
+    if(a==='start-gather'){startGather(actionEl.dataset.key);return;}
+    if(a==='love'){open('love');return;}
+    if(a==='make-person'){
+      if(state.population>=popCap()){toast('先升级大屋');return;}
+      if(!pay({meat:FOOD_PER_PERSON,egg:FOOD_PER_PERSON})){toast('肉和鸟蛋不足');return;}
+      state.population++;state.stats.births++;save();render();toast('部落迎来了 1 位新族人');return;
+    }
+    if(a==='tasks'){open('tasks');return;}
+    if(a==='tab'){ui.tab=actionEl.dataset.tab;renderModal();return;}
+    if(a==='claim'){claim(actionEl.dataset.id);return;}
+    if(a==='warehouse'){open('warehouse');return;}
+    if(a==='house'){open('house');return;}
+    if(a==='upgrade-house'){upgrade('house');return;}
+    if(a==='upgrade-warehouse'){upgrade('warehouse');return;}
+    if(a==='dragon'){open('dragon');return;}
+    if(a==='explore'){explore(actionEl.dataset.multi);return;}
+    if(a==='raid'){ui.raidWorkers=Math.min(3,Math.max(1,idle()));open('raid');return;}
+    if(a==='raid-minus'){ui.raidWorkers=Math.max(1,ui.raidWorkers-1);renderModal();return;}
+    if(a==='raid-plus'){ui.raidWorkers=Math.min(idle(),ui.raidWorkers+1);renderModal();return;}
+    if(a==='start-raid'){
+      if(idle()<ui.raidWorkers){toast('空闲族人不足');return;}
+      if(state.resources.meat<20){toast('至少需要 20 肉作为出战补给');return;}
+      state.resources.meat-=20;actionEl.disabled=true;actionEl.textContent='战斗中…';save();setTimeout(raidResult,850);return;
+    }
+    if(a==='settings'){open('settings');return;}
+    if(a==='reset'){
+      if(confirm('确定清空部落进度，重新开始吗？')){localStorage.removeItem(SAVE_KEY);state=DEFAULT();ui.view='village';save();close();render();toast('新部落已经建立');}return;
+    }
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{settle();render();}});
+  window.addEventListener('pagehide',save);
+
+  resetDailyIfNeeded();
+  const offlineSeconds=Math.min(4*3600,Math.max(0,(Date.now()-state.lastSeen)/1000));
+  const offlineMessages=settle(true);
+  save();render();
+  if(offlineSeconds>60){
+    const mins=Math.floor(offlineSeconds/60);
+    setTimeout(()=>toast(offlineMessages.length?`离开 ${mins} 分钟：${offlineMessages.join('；')}`:`欢迎回来，已结算 ${mins} 分钟的离线进度`),350);
+  }
+  setInterval(()=>{
+    settle();
+    Object.keys(state.jobs).forEach(k=>{const el=document.querySelector(`[data-job-timer="${k}"]`);if(el)el.textContent=time(remaining(state.jobs[k].end));});
+    if(ui.modal?.type==='gather'&&state.jobs[ui.modal.key]){const el=$('gather-countdown');if(el)el.textContent='采集中 '+time(remaining(state.jobs[ui.modal.key].end));}
+    if(ui.modal?.type==='dragon'&&state.dragon){const el=$('dragon-status');if(el)el.textContent='探索中 · '+time(remaining(state.dragon.end));}
+    if(!document.hidden)render();
+  },1000);
+})();
+</script>
+</body>
+</html>

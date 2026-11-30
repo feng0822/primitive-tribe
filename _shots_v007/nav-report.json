@@ -1,0 +1,207 @@
+{
+  "checks": [
+    {
+      "name": "360x800 初始无滚动",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "360x800 爱的小屋可打开",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "360x800 大屋可打开",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "360x800 仓库可打开",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "360x800 任务可打开",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "360x800 去草地可进入",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "360x800 草地四资源齐全",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "360x800 可回部落",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "360x800 全流程后无滚动",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "640x1000 初始无滚动",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "640x1000 爱的小屋可打开",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "640x1000 大屋可打开",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "640x1000 仓库可打开",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "640x1000 任务可打开",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "640x1000 去草地可进入",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "640x1000 草地四资源齐全",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "640x1000 可回部落",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "640x1000 全流程后无滚动",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1280x720 初始无滚动",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1280x720 爱的小屋可打开",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1280x720 大屋可打开",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1280x720 仓库可打开",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1280x720 任务可打开",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1280x720 去草地可进入",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1280x720 草地四资源齐全",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1280x720 可回部落",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1280x720 宽屏回部落仍保留采集入口",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1280x720 宽屏二次进入草地",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1280x720 全流程后无滚动",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1920x1080 初始无滚动",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1920x1080 爱的小屋可打开",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1920x1080 大屋可打开",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1920x1080 仓库可打开",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1920x1080 任务可打开",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1920x1080 去草地可进入",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1920x1080 草地四资源齐全",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1920x1080 可回部落",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1920x1080 宽屏回部落仍保留采集入口",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1920x1080 宽屏二次进入草地",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1920x1080 全流程后无滚动",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "errors": [],
+  "passed": 40,
+  "failed": 0
+}

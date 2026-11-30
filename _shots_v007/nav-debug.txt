@@ -1,0 +1,7 @@
+﻿body0 is-village
+info0 None
+loveModal 爱的小屋
+afterEsc 0 is-village
+cellCount 1
+hit {"b": {"l": 105.578125, "t": 370, "w": 140.828125, "h": 92}, "hit": {"tag": "SPAN", "cls": "v-info-title", "action": null, "parent": "v-info-cell main"}}
+houseModal None

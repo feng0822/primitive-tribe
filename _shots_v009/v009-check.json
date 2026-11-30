@@ -1,0 +1,369 @@
+{
+  "levels": {
+    "wood-3": {
+      "level": "3",
+      "src": "https://aka.doubaocdn.com/s/0v789eQ3uL",
+      "cls": "node-sticker ",
+      "plaque": "木材 Lv.3",
+      "plaqueCls": "node-plaque "
+    },
+    "wood-8": {
+      "level": "8",
+      "src": "https://aka.doubaocdn.com/s/V14SxvL4hJ",
+      "cls": "node-sticker tier-2",
+      "plaque": "木材 Lv.8",
+      "plaqueCls": "node-plaque tier-2"
+    },
+    "wood-13": {
+      "level": "13",
+      "src": "https://aka.doubaocdn.com/s/oFRLOQ9ti1",
+      "cls": "node-sticker tier-3",
+      "plaque": "木材 Lv.13",
+      "plaqueCls": "node-plaque tier-3"
+    },
+    "wood-18": {
+      "level": "18",
+      "src": "https://aka.doubaocdn.com/s/QPqPUJfIiV",
+      "cls": "node-sticker tier-4",
+      "plaque": "木材 Lv.18",
+      "plaqueCls": "node-plaque tier-4"
+    },
+    "stone-3": {
+      "level": "3",
+      "src": "https://aka.doubaocdn.com/s/VkVchX9lNx",
+      "cls": "node-sticker ",
+      "plaque": "石头 Lv.3",
+      "plaqueCls": "node-plaque "
+    },
+    "stone-8": {
+      "level": "8",
+      "src": "https://aka.doubaocdn.com/s/baDsUDNXnW",
+      "cls": "node-sticker tier-2",
+      "plaque": "石头 Lv.8",
+      "plaqueCls": "node-plaque tier-2"
+    },
+    "stone-13": {
+      "level": "13",
+      "src": "https://aka.doubaocdn.com/s/VcxpmoUHSA",
+      "cls": "node-sticker tier-3",
+      "plaque": "石头 Lv.13",
+      "plaqueCls": "node-plaque tier-3"
+    },
+    "stone-18": {
+      "level": "18",
+      "src": "https://aka.doubaocdn.com/s/HVIwlQxuEP",
+      "cls": "node-sticker tier-4",
+      "plaque": "石头 Lv.18",
+      "plaqueCls": "node-plaque tier-4"
+    },
+    "meat-3": {
+      "level": "3",
+      "src": "https://aka.doubaocdn.com/s/xGlqkXW9fs",
+      "cls": "node-sticker ",
+      "plaque": "肉 Lv.3",
+      "plaqueCls": "node-plaque "
+    },
+    "meat-8": {
+      "level": "8",
+      "src": "https://aka.doubaocdn.com/s/KfEq2a54Bg",
+      "cls": "node-sticker tier-2",
+      "plaque": "肉 Lv.8",
+      "plaqueCls": "node-plaque tier-2"
+    },
+    "meat-13": {
+      "level": "13",
+      "src": "https://aka.doubaocdn.com/s/WvO0W4HXmk",
+      "cls": "node-sticker tier-3",
+      "plaque": "肉 Lv.13",
+      "plaqueCls": "node-plaque tier-3"
+    },
+    "meat-18": {
+      "level": "18",
+      "src": "https://aka.doubaocdn.com/s/OObUVkwlaC",
+      "cls": "node-sticker tier-4",
+      "plaque": "肉 Lv.18",
+      "plaqueCls": "node-plaque tier-4"
+    },
+    "egg-3": {
+      "level": "3",
+      "src": "https://aka.doubaocdn.com/s/5k14l4SCVV",
+      "cls": "node-sticker ",
+      "plaque": "鸟蛋 Lv.3",
+      "plaqueCls": "node-plaque "
+    },
+    "egg-8": {
+      "level": "8",
+      "src": "https://aka.doubaocdn.com/s/KmUUjy0L2j",
+      "cls": "node-sticker tier-2",
+      "plaque": "鸟蛋 Lv.8",
+      "plaqueCls": "node-plaque tier-2"
+    },
+    "egg-13": {
+      "level": "13",
+      "src": "https://aka.doubaocdn.com/s/dmTsvkcfnJ",
+      "cls": "node-sticker tier-3",
+      "plaque": "鸟蛋 Lv.13",
+      "plaqueCls": "node-plaque tier-3"
+    },
+    "egg-18": {
+      "level": "18",
+      "src": "https://aka.doubaocdn.com/s/nVvNHSjTxi",
+      "cls": "node-sticker tier-4",
+      "plaque": "鸟蛋 Lv.18",
+      "plaqueCls": "node-plaque tier-4"
+    }
+  },
+  "distance": {
+    "rects": {
+      "wood": {
+        "left": 376,
+        "top": 610,
+        "right": 465,
+        "bottom": 716
+      },
+      "stone": {
+        "left": 452,
+        "top": 794,
+        "right": 541,
+        "bottom": 900
+      },
+      "meat": {
+        "left": 159,
+        "top": 360,
+        "right": 248,
+        "bottom": 466
+      },
+      "egg": {
+        "left": 386,
+        "top": 395,
+        "right": 475,
+        "bottom": 501
+      }
+    },
+    "plans": {
+      "wood": {
+        "level": 1,
+        "seconds": 5.9,
+        "reward": 10,
+        "distanceFactor": 0.8657872000000001,
+        "distancePct": 65,
+        "distanceBand": "中段 · 正常"
+      },
+      "stone": {
+        "level": 1,
+        "seconds": 6.2,
+        "reward": 10,
+        "distanceFactor": 0.7259472000000001,
+        "distancePct": 83,
+        "distanceBand": "低处 · 拖得快"
+      },
+      "meat": {
+        "level": 1,
+        "seconds": 10.8,
+        "reward": 10,
+        "distanceFactor": 1.0557872000000001,
+        "distancePct": 40,
+        "distanceBand": "中段 · 正常"
+      },
+      "egg": {
+        "level": 1,
+        "seconds": 12.3,
+        "reward": 10,
+        "distanceFactor": 1.0291872,
+        "distancePct": 44,
+        "distanceBand": "中段 · 正常"
+      }
+    },
+    "jobs": {
+      "top": {
+        "resource": "wood",
+        "workers": 3,
+        "level": 1,
+        "start": 1795576894463,
+        "duration": 9000,
+        "end": 1795576903463,
+        "reward": 10,
+        "distanceFactor": 1.3141872,
+        "distancePct": 6
+      },
+      "bottom": {
+        "resource": "wood",
+        "workers": 3,
+        "level": 1,
+        "start": 1795576894483,
+        "duration": 4500,
+        "end": 1795576898983,
+        "reward": 10,
+        "distanceFactor": 0.6605872000000002,
+        "distancePct": 92
+      }
+    }
+  },
+  "worlds": {
+    "list": [
+      {
+        "id": "flint",
+        "name": "燧石部落",
+        "chief": "石牙",
+        "tier": "新手",
+        "level": 2,
+        "defense": 5,
+        "color": "#b98345",
+        "hue": 0,
+        "scene": "https://aka.doubaocdn.com/s/UnTfLuvx5W",
+        "resources": {
+          "wood": 240,
+          "stone": 190,
+          "meat": 170,
+          "egg": 140
+        },
+        "desc": "靠河的小部落，木石充足，守卫最少。",
+        "cooldownUntil": 0,
+        "raids": 0,
+        "stolen": 0
+      },
+      {
+        "id": "river",
+        "name": "河湾部落",
+        "chief": "阿禾",
+        "tier": "活跃",
+        "level": 4,
+        "defense": 9,
+        "color": "#5d9a78",
+        "hue": 12,
+        "scene": "https://aka.doubaocdn.com/s/UnTfLuvx5W",
+        "resources": {
+          "wood": 390,
+          "stone": 330,
+          "meat": 280,
+          "egg": 240
+        },
+        "desc": "会存粮的部落，肉和鸟蛋比木石多。",
+        "cooldownUntil": 0,
+        "raids": 0,
+        "stolen": 0
+      },
+      {
+        "id": "pine",
+        "name": "黑松部落",
+        "chief": "乌木",
+        "tier": "富饶",
+        "level": 7,
+        "defense": 14,
+        "color": "#54738e",
+        "hue": -14,
+        "scene": "https://aka.doubaocdn.com/s/3BJ6ZsUdk9",
+        "resources": {
+          "wood": 620,
+          "stone": 510,
+          "meat": 440,
+          "egg": 390
+        },
+        "desc": "黑松林里的老部落，资源多，守卫也更硬。",
+        "cooldownUntil": 0,
+        "raids": 0,
+        "stolen": 0
+      },
+      {
+        "id": "fire",
+        "name": "火岩部落",
+        "chief": "赤鬃",
+        "tier": "强敌",
+        "level": 10,
+        "defense": 20,
+        "color": "#a64f3e",
+        "hue": 8,
+        "scene": "https://aka.doubaocdn.com/s/3BJ6ZsUdk9",
+        "resources": {
+          "wood": 900,
+          "stone": 760,
+          "meat": 680,
+          "egg": 600
+        },
+        "desc": "强硬的邻居，抢成一票能顶好几车。",
+        "cooldownUntil": 0,
+        "raids": 0,
+        "stolen": 0
+      }
+    ],
+    "cards": 4,
+    "scene": {
+      "src": "https://aka.doubaocdn.com/s/UnTfLuvx5W",
+      "loaded": true
+    },
+    "raid": {
+      "ok": true,
+      "win": true,
+      "loot": 41,
+      "chance": 0.4594285714285714,
+      "world": {
+        "id": "flint",
+        "name": "燧石部落",
+        "chief": "石牙",
+        "tier": "新手",
+        "level": 2,
+        "defense": 5,
+        "color": "#b98345",
+        "hue": 0,
+        "scene": "https://aka.doubaocdn.com/s/UnTfLuvx5W",
+        "resources": {
+          "wood": 199,
+          "stone": 190,
+          "meat": 170,
+          "egg": 140
+        },
+        "desc": "靠河的小部落，木石充足，守卫最少。",
+        "cooldownUntil": 1795576989638,
+        "raids": 1,
+        "stolen": 41
+      },
+      "key": "wood",
+      "workers": 3
+    },
+    "wood_before_after": [
+      240,
+      199
+    ],
+    "loss": {
+      "result": {
+        "ok": true,
+        "win": false,
+        "loot": 0,
+        "chance": 0.3436437246963563,
+        "world": {
+          "id": "river",
+          "name": "河湾部落",
+          "chief": "阿禾",
+          "tier": "活跃",
+          "level": 4,
+          "defense": 9,
+          "color": "#5d9a78",
+          "hue": 12,
+          "scene": "https://aka.doubaocdn.com/s/UnTfLuvx5W",
+          "resources": {
+            "wood": 390,
+            "stone": 330,
+            "meat": 280,
+            "egg": 240
+          },
+          "desc": "会存粮的部落，肉和鸟蛋比木石多。",
+          "cooldownUntil": 1795576960131,
+          "raids": 0,
+          "stolen": 0
+        },
+        "key": "stone",
+        "workers": 2
+      },
+      "stock": [
+        330,
+        330
+      ],
+      "own": [
+        70,
+        70
+      ]
+    }
+  },
+  "errors": [],
+  "failures": []
+}

@@ -1,0 +1,38 @@
+{
+  "errors": [],
+  "failed_responses": [],
+  "checks": [
+    {
+      "name": "world cards",
+      "pass": true,
+      "detail": "4"
+    },
+    {
+      "name": "world card scenes load",
+      "pass": true,
+      "detail": "{\"urls\": [\"https://aka.doubaocdn.com/s/UnTfLuvx5W\", \"https://aka.doubaocdn.com/s/UnTfLuvx5W\", \"https://aka.doubaocdn.com/s/3BJ6ZsUdk9\", \"https://aka.doubaocdn.com/s/3BJ6ZsUdk9\"], \"ok\": [true, true, true, true]}"
+    },
+    {
+      "name": "world scene image loads",
+      "pass": true,
+      "detail": "{\"src\": \"https://aka.doubaocdn.com/s/UnTfLuvx5W\", \"complete\": true, \"w\": 2730, \"h\": 1536}"
+    },
+    {
+      "name": "world target buttons",
+      "pass": true,
+      "detail": "4"
+    },
+    {
+      "name": "world raid resolves",
+      "pass": true,
+      "detail": "战斗结束\n×\n这次先撤退\n对方守住了仓库，这次空手而归。\n没有损失资源，燧石部落会休整 60 秒；换更多人再试更稳。\n当前人口 5 · 空闲族人 5\n收下结果"
+    },
+    {
+      "name": "no page errors",
+      "pass": true,
+      "detail": "[]"
+    }
+  ],
+  "passed": 6,
+  "failed": 0
+}

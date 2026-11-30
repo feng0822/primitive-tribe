@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>原始人来了 · 六项玩法实施进度</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%231d2917'/%3E%3Cpath d='M50 16 82 50 50 84 18 50Z' fill='%23c78f38'/%3E%3Cpath d='M50 31 68 50 50 69 32 50Z' fill='%23f4e7c8'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --forest:#1d2917;
+    --forest-2:#2c3c20;
+    --bark:#6b4a28;
+    --bark-deep:#4a311c;
+    --paper:#f4e7c8;
+    --paper-2:#ead8ad;
+    --ink:#3d2d1c;
+    --muted:#7c684b;
+    --ochre:#c78f38;
+    --ochre-light:#e1b768;
+    --leaf:#7fa845;
+    --leaf-dark:#4f7123;
+    --rust:#a94c32;
+    --line:rgba(92,63,33,.25);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(circle at 18% 10%,rgba(127,168,69,.14),transparent 32%),
+      radial-gradient(circle at 84% 78%,rgba(199,143,56,.16),transparent 30%),
+      linear-gradient(160deg,#192312,#26361b 58%,#172111);
+    color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+    padding:clamp(16px,4vw,44px);
+  }
+  .shell{width:min(1040px,100%);margin:0 auto}
+  .masthead{
+    display:flex;align-items:flex-end;justify-content:space-between;gap:20px;
+    color:#f8edcb;padding:0 4px 16px;border-bottom:2px solid rgba(240,210,150,.25);
+  }
+  .eyebrow{font-size:12px;letter-spacing:.18em;color:#c9b787;font-weight:700}
+  h1{margin:7px 0 0;font:900 clamp(28px,4.8vw,54px)/1.05 "Songti SC","STSong","SimSun",serif;letter-spacing:-.045em}
+  h1 em{font-style:normal;color:#e2b359}
+  .mast-meta{text-align:right;font-size:12px;color:#c9b787;line-height:1.7;white-space:nowrap}
+  .mast-meta b{display:block;font-size:clamp(20px,2.5vw,30px);color:#f8edcb;font-family:"Songti SC","STSong","SimSun",serif}
+  .board{
+    position:relative;margin-top:18px;
+    border:1px solid rgba(239,210,150,.38);
+    border-radius:6px 20px 20px 6px;
+    background:
+      linear-gradient(90deg,rgba(81,52,27,.22),transparent 7%),
+      repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 21px),
+      linear-gradient(135deg,#f6e9ca,#ead6a7);
+    box-shadow:0 26px 60px rgba(10,16,6,.45), inset 0 0 0 8px rgba(107,74,40,.16);
+    overflow:hidden;
+  }
+  .board::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:14px;
+    background:linear-gradient(90deg,#4b301b,#8f6234 55%,#5a3a20);
+    box-shadow:inset -3px 0 0 rgba(255,222,154,.22);
+  }
+  .board-head{
+    display:grid;grid-template-columns:1.3fr .9fr;gap:0;
+    padding:24px clamp(18px,4vw,44px) 18px clamp(36px,5vw,64px);
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(90deg,rgba(255,255,255,.28),transparent 60%);
+  }
+  .board-title{font:900 clamp(20px,3vw,30px)/1.2 "Songti SC","STSong","SimSun",serif;color:var(--bark-deep)}
+  .board-sub{margin-top:6px;color:var(--muted);font-size:13px;line-height:1.6;max-width:52ch}
+  .score{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+  .score-number{font:900 clamp(44px,7vw,76px)/.9 "Songti SC","STSong","SimSun",serif;color:var(--leaf-dark)}
+  .score-label{font-size:11px;line-height:1.5;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.12em}
+  .score-label b{display:block;color:var(--ink);font-size:15px;letter-spacing:0}
+  .rows{padding:8px clamp(16px,4vw,38px) 12px clamp(32px,5vw,58px)}
+  .row{
+    display:grid;grid-template-columns:58px minmax(0,1fr) 116px;
+    gap:clamp(12px,2vw,22px);align-items:center;
+    padding:16px 0;border-bottom:1px dashed rgba(91,62,34,.24);
+  }
+  .row:last-child{border-bottom:0}
+  .index{
+    display:grid;place-items:center;
+    width:46px;height:46px;border-radius:50%;
+    background:var(--bark);color:#f6e7bf;
+    border:3px solid var(--ochre-light);
+    font:900 21px/1 "Songti SC","STSong","SimSun",serif;
+    box-shadow:0 3px 0 var(--bark-deep),inset 0 0 0 2px rgba(255,238,187,.18);
+  }
+  .row-main{min-width:0}
+  .row-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .row-name{font:900 clamp(16px,2.2vw,21px)/1.2 "Songti SC","STSong","SimSun",serif;color:var(--bark-deep)}
+  .row-pct{font:900 13px/1 "Microsoft YaHei",sans-serif;color:var(--leaf-dark);white-space:nowrap}
+  .bar{
+    position:relative;height:16px;margin-top:9px;border-radius:99px;
+    background:#d4c099;
+    box-shadow:inset 0 2px 5px rgba(74,49,27,.28),0 1px 0 rgba(255,255,255,.55);
+    overflow:hidden;
+  }
+  .bar-fill{
+    position:absolute;inset:0 auto 0 0;width:100%;
+    background:
+      repeating-linear-gradient(115deg,rgba(255,255,255,.20) 0 3px,transparent 3px 9px),
+      linear-gradient(90deg,#587a28,#8fb84a);
+    border-radius:inherit;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .bar-fill::after{
+    content:"";position:absolute;right:0;top:0;bottom:0;width:3px;background:#f4e7c8;opacity:.85;
+  }
+  .row-note{margin:7px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+  .row-side{text-align:right}
+  .status{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:5px 9px;border:1px solid #6f9439;border-radius:4px;
+    background:#eaf2d0;color:#4c6f22;font-size:11px;font-weight:900;white-space:nowrap;
+  }
+  .status::before{content:"";width:7px;height:7px;border-radius:50%;background:#6f9439;box-shadow:0 0 0 2px rgba(111,148,57,.22)}
+  .row-tests{margin-top:7px;font-size:10px;color:#8b7656;line-height:1.5}
+  .row-tests span{display:inline-block;margin:1px 0 1px 4px;padding:2px 5px;border:1px solid rgba(107,74,40,.22);border-radius:3px;background:rgba(255,248,226,.55)}
+  .footer{
+    display:grid;grid-template-columns:1.2fr .8fr;gap:18px;
+    padding:16px clamp(18px,4vw,44px) 20px clamp(36px,5vw,64px);
+    border-top:2px solid rgba(107,74,40,.36);
+    background:rgba(255,248,226,.35);
+  }
+  .footer-note{font-size:12px;line-height:1.65;color:#665239}
+  .footer-note strong{color:var(--bark-deep)}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-content:flex-start}
+  .chip{padding:6px 9px;border:1px solid rgba(107,74,40,.28);border-radius:999px;background:#f8efd5;color:#6e5838;font-size:10px;font-weight:800}
+  .skip{margin-top:14px;padding:10px 12px;border-left:6px solid var(--rust);background:rgba(169,76,50,.08);color:#77503d;font-size:11px;line-height:1.55}
+  .skip b{color:var(--rust)}
+  @media (max-width:760px){
+    .masthead{align-items:flex-start;flex-direction:column;gap:10px}
+    .mast-meta{text-align:left;display:flex;align-items:baseline;gap:8px;white-space:normal}
+    .mast-meta b{font-size:22px}
+    .board-head{grid-template-columns:1fr;gap:16px}
+    .score{justify-content:flex-start;border-top:1px solid var(--line);padding-top:12px}
+    .row{grid-template-columns:46px minmax(0,1fr);gap:12px}
+    .row-side{grid-column:2;text-align:left;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .row-tests{margin-top:0}
+    .footer{grid-template-columns:1fr}
+    .legend{justify-content:flex-start}
+  }
+  @media (max-width:430px){
+    body{padding:12px 10px}
+    .board{border-radius:4px 16px 16px 4px}
+    .board-title{font-size:19px}
+    .score-number{font-size:42px}
+    .row{padding:13px 0}
+    .index{width:38px;height:38px;font-size:17px}
+    .row-name{font-size:15px}
+    .row-note{font-size:11px}
+    .footer-note{font-size:11px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="masthead">
+    <div>
+      <div class="eyebrow">原始人来了 · 玩法接入验收</div>
+      <h1>六项玩法 <em>进度条</em></h1>
+    </div>
+    <div class="mast-meta">
+      <b>6 / 6</b>
+      已接入 · 2026-11-27
+    </div>
+  </header>
+
+  <section class="board" aria-label="六项玩法实施进度">
+    <div class="board-head">
+      <div>
+        <div class="board-title">不是计划，是已经写进 index.html 的功能</div>
+        <p class="board-sub">按你点选的 01、02、03、05、07、08 逐项接入。旧存档保留，六项都走同一套 save / merge 流程。</p>
+      </div>
+      <div class="score" aria-label="总体完成度 100%">
+        <div class="score-number">100<span style="font-size:.45em">%</span></div>
+        <div class="score-label"><b>总体完成度</b>浏览器实测 6 / 6</div>
+      </div>
+    </div>
+
+    <div class="rows">
+      <article class="row">
+        <div class="index">01</div>
+        <div class="row-main">
+          <div class="row-top"><span class="row-name">族人特长系统</span><span class="row-pct">100%</span></div>
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="bar-fill"></span></div>
+          <p class="row-note">伐木 / 采石 / 狩猎 / 拾蛋 / 守夜五类；同资源带队采集 +15%；大屋可查族人名册。</p>
+        </div>
+        <div class="row-side"><span class="status">已接入</span><div class="row-tests"><span>旧档补齐</span><span>实机</span></div></div>
+      </article>
+
+      <article class="row">
+        <div class="index">02</div>
+        <div class="row-main">
+          <div class="row-top"><span class="row-name">图腾祈愿系统</span><span class="row-pct">100%</span></div>
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="bar-fill"></span></div>
+          <p class="row-note">丰收（10 分钟采集 +20%）/ 守夜（下一次被抢 +2 人）/ 寻宝（3 次稀有掉落提升 1 档）；祈愿后冷却 10 分钟。</p>
+        </div>
+        <div class="row-side"><span class="status">已接入</span><div class="row-tests"><span>持久化</span><span>实机</span></div></div>
+      </article>
+
+      <article class="row">
+        <div class="index">03</div>
+        <div class="row-main">
+          <div class="row-top"><span class="row-name">被抢酋长技能</span><span class="row-pct">100%</span></div>
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="bar-fill"></span></div>
+          <p class="row-note">夺回弹窗新增投石（倒计时 +2 秒，CD 5 分钟）与战吼（本次 +2 临时防守位，CD 8 分钟，每次来袭一次）。</p>
+        </div>
+        <div class="row-side"><span class="status">已接入</span><div class="row-tests"><span>入侵实测</span><span>CD</span></div></div>
+      </article>
+
+      <article class="row">
+        <div class="index">05</div>
+        <div class="row-main">
+          <div class="row-top"><span class="row-name">猎人追踪</span><span class="row-pct">100%</span></div>
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="bar-fill"></span></div>
+          <p class="row-note">首次约 90 秒出现脚印；空地派 3 个空闲族人，3 次判断，2 分以上成功；成功肉 +30~60 与獠牙，失败不损失资源。</p>
+        </div>
+        <div class="row-side"><span class="status">已接入</span><div class="row-tests"><span>流程实测</span><span>脚印</span></div></div>
+      </article>
+
+      <article class="row">
+        <div class="index">07</div>
+        <div class="row-main">
+          <div class="row-top"><span class="row-name">洞穴探险</span><span class="row-pct">100%</span></div>
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="bar-fill"></span></div>
+          <p class="row-note">神龙探索累计 3 次解锁；每天 1 次，5 个空闲族人 +30 肉；3 间石室做选择，成功四资源 +15~30 与琥珀。</p>
+        </div>
+        <div class="row-side"><span class="status">已接入</span><div class="row-tests"><span>解锁链</span><span>每日</span></div></div>
+      </article>
+
+      <article class="row">
+        <div class="index">08</div>
+        <div class="row-main">
+          <div class="row-top"><span class="row-name">远古壁画图鉴</span><span class="row-pct">100%</span></div>
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="bar-fill"></span></div>
+          <p class="row-note">6 幅壁画 × 2 片；采集 5% / 龙归 20% / 抢夺成功 15% 掉落；每拼成一幅，对应资源采集永久 +2%。</p>
+        </div>
+        <div class="row-side"><span class="status">已接入</span><div class="row-tests"><span>图鉴实测</span><span>永久加成</span></div></div>
+      </article>
+    </div>
+
+    <footer class="footer">
+      <div>
+        <p class="footer-note"><strong>验收口径：</strong>六项均已进入主源，旧存档载入后自动补齐字段；采集、图腾、守夜、战吼、猎人、洞穴、壁画图鉴均走浏览器实测。</p>
+        <div class="skip"><b>04 / 06 未做：</b>按你的选择只做了 01、02、03、05、07、08；04 和 06 留空，不影响当前六项。</div>
+      </div>
+      <div class="legend" aria-label="验收说明">
+        <span class="chip">单文件 HTML</span>
+        <span class="chip">旧档兼容</span>
+        <span class="chip">6 / 6 实测</span>
+        <span class="chip">v017</span>
+      </div>
+    </footer>
+  </section>
+</main>
+</body>
+</html>
