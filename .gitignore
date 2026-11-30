@@ -1,11 +1,43 @@
+# 依赖与构建
 node_modules/
 dist/
+
+# 过程产物 / 历史工作文件（不入库）
 _shots/
+_shots_*/
 _backup/
+_delivery/
+_creative-design/
 .creative-design/
 assets-hd/
+assets/
+_v012_assets/
+sql-split/
+玩法方案/
 .tools/
+*.autofix-backup-*.html
+_*.js
+_*.py
+_preview*.html
+serve.js
+start-online.bat
+taskface_test.jpg
+cloudbase-sql-split.zip
+cloudbase-setup-one-shot.sql
+RELEASE-v007.md
+RELEASE-v008.md
+RELEASE-v009.md
+RELEASE-v010.md
+RELEASE-v011.md
+RELEASE-v012.md
+RELEASE-v013.md
+ONLINE-VERIFY-v016.md
+README-ONLINE.md
+
+# 测试运行输出
 tests/*-result.json
 tests/*.png
+
+# 杂项
 *.log
 .DS_Store
