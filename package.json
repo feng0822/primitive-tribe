@@ -1,0 +1,20 @@
+{
+  "name": "primitive-tribe",
+  "private": true,
+  "version": "0.16.0",
+  "description": "原始人来了 —— 单文件发布的 HTML5 联机部落经营游戏（Vite + TypeScript 模块化源码）",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "node tests/run-all.js"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.45.0",
+    "typescript": "^5.5.4",
+    "vite": "^5.4.8",
+    "vite-plugin-singlefile": "^2.0.2"
+  }
+}
