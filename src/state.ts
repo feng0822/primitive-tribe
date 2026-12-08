@@ -132,6 +132,10 @@ state.mural.pieces = Math.min(MURAL_TOTAL, Math.max(0, Math.floor(Number(state.m
 ensurePeople();
 state.chiefName = String(state.chiefName || '酋长').trim().slice(0, 12) || '酋长';
 state.chiefAvatar = String(state.chiefAvatar || 'https://aka.doubaocdn.com/s/4UxcgLrjEj');
+// 旧存档里保存的失效图床头像迁回默认头像（内嵌版默认值已是 data URI）。
+if (state.chiefAvatar.indexOf('https://aka.doubaocdn.com') === 0 && state.chiefAvatar !== 'https://aka.doubaocdn.com/s/4UxcgLrjEj') {
+  state.chiefAvatar = 'https://aka.doubaocdn.com/s/4UxcgLrjEj';
+}
 state.incoming = isPlainObject(state.incoming) ? state.incoming : null;
 if (state.incoming) {
   const inc = state.incoming;

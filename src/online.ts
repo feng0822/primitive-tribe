@@ -291,6 +291,27 @@ export async function syncProfile() {
   onlineState.lastError = '';
   return true;
 }
+export async function refreshOwnEconomy() {
+  // v2 单一权威：好友 PvP 后的资源/连守/称号一律回读服务端行，客户端不做本地加减。
+  if (!onlineState.ready || !onlineState.profileReady || !onlineState.db) return false;
+  const result = await onlineState.db.from('tribe_players').select('*').eq('owner_id', onlineState.uid).limit(1);
+  if (result.error) throw result.error;
+  const row = Array.isArray(result.data) ? result.data[0] : null;
+  if (!row) return false;
+  RESOURCES.forEach(r => {
+    if (Number.isFinite(Number(row.resources && row.resources[r.key]))) {
+      state.resources[r.key] = Math.max(0, Math.floor(Number(row.resources[r.key])));
+    }
+  });
+  const streak = Math.max(0, Math.floor(Number(row.defense_streak) || 0));
+  state.stats.defenseStreak = streak;
+  state.stats.bestStreak = Math.max(Math.max(0, Math.floor(Number(state.stats.bestStreak) || 0)), streak);
+  state.stats.guardTitles = Math.max(0, Math.floor(Number(row.guard_titles) || 0));
+  onlineState.profile = {...(onlineState.profile || {}), resources:row.resources, defense_streak:streak, guard_titles:state.stats.guardTitles};
+  save();
+  render();
+  return true;
+}
 export async function pullRaids() {
   if (!onlineState.ready || !onlineState.profileReady || !onlineState.db) return [];
   const result = await onlineState.db.from('tribe_raids')
@@ -304,9 +325,13 @@ export async function pullRaids() {
   fresh.forEach(row => {
     const key = String(row.resource || '');
     const amount = Math.max(0, Math.floor(Number(row.amount) || 0));
+    const bonus = Math.max(0, Math.floor(Number(row.defense_bonus) || 0));
+    const streak = Math.max(0, Math.floor(Number(row.defender_streak) || 0));
+    // v2：资源增减以服务端行唯一权威为准，客户端不再本地扣减（避免双记账）。
     if (RESOURCES.some(r => r.key === key) && amount > 0) {
-      state.resources[key] = Math.max(0, Math.floor(Number(state.resources[key]) || 0) - amount);
       state.stats.losses = Math.max(0, Math.floor(Number(state.stats.losses) || 0)) + 1;
+    } else if (RESOURCES.some(r => r.key === key)) {
+      state.stats.defended = Math.max(0, Math.floor(Number(state.stats.defended) || 0)) + 1;
     }
     state.raidSeen.push(String(row.id));
     const attacker = String(row.attacker_name || '好友');
@@ -319,14 +344,17 @@ export async function pullRaids() {
       key,
       loot:amount,
       ok:amount <= 0,
+      bonus,
+      streak,
       source:'friend'
     });
-    messages.push(amount > 0 ? attacker + ' 抢走了 ' + amount + ' ' + resourceName : attacker + ' 来抢，但空手而归');
+    messages.push(amount > 0 ? attacker + ' 抢走了 ' + amount + ' ' + resourceName : attacker + ' 来抢，但空手而归' + (bonus > 0 ? '，服务端防守奖励 +' + bonus : ''));
   });
   state.raidReports = state.raidReports.slice(-40);
   state.raidSeen = state.raidSeen.slice(-120);
   onlineState.newRaids += fresh.length;
   markFriendNotify(true);
+  await refreshOwnEconomy();
   save();
   render();
   if (messages.length) setTimeout(() => toast('好友动态：' + messages.slice(0, 2).join('；')), 320);
@@ -509,12 +537,47 @@ export function copyFriendCode() {
 export async function pullActiveRaids() {
   if (!onlineState.ready || !onlineState.profileReady || !onlineState.db) return [];
   const result = await onlineState.db.from('tribe_active_raids')
-    .select('*').eq('defender_owner', onlineState.uid).eq('status', 'active').order('id', 'desc').limit(10);
+    .select('*').eq('defender_owner', onlineState.uid).in('status', ['active', 'settled']).order('id', 'desc').limit(10);
   if (result.error) throw result.error;
   const rows = Array.isArray(result.data) ? result.data : [];
-  onlineState.activeRaids = rows;
+  onlineState.activeRaids = rows.filter(r => r.status === 'active');
   const now = Date.now();
-  const active = rows.find(r => new Date(r.expires_at || now).getTime() > now);
+  // v2：服务端终局行到窗口结束后只读展示，防守方不再本地推演胜负与奖励。
+  const settled = rows.find(r => r.status === 'settled' && r.settled_win != null
+    && !state.raidSeen.includes('act_' + r.id)
+    && now >= new Date(r.expires_at || now).getTime());
+  if (settled) {
+    state.raidSeen.push('act_' + settled.id);
+    state.raidSeen = state.raidSeen.slice(-120);
+    state.incomingFriend = null;
+    const attackerWin = !!settled.settled_win;
+    const loot = Math.max(0, Math.floor(Number(settled.settled_loot) || 0));
+    const bonus = Math.max(0, Math.floor(Number(settled.defense_bonus) || 0));
+    const streak = Math.max(0, Math.floor(Number(settled.defender_streak) || 0));
+    const defended = !attackerWin || loot <= 0;
+    const key = String(settled.resource || '');
+    const resourceName = (RESOURCES.find(r => r.key === key) || {}).name || key;
+    const attacker = String(settled.attacker_name || '好友');
+    state.stats.defenseStreak = streak;
+    state.stats.bestStreak = Math.max(Math.max(0, Math.floor(Number(state.stats.bestStreak) || 0)), streak);
+    ui.modal = {
+      type:'reward', defense:true, result:defended ? 'win' : 'loss', win:defended,
+      amount:loot, contested:Math.max(0, Math.floor(Number(settled.expected_amount) || 0)),
+      lines:[
+        defended
+          ? '服务端结算：你守住了仓库，' + attacker + ' 空手而归。'
+          : '服务端结算：' + attacker + ' 拖走了 ' + loot + ' ' + resourceName + '。',
+        defended ? '防守奖励 +' + bonus + ' ' + resourceName + '（服务端发放）' : '失败不掉额外资源，下次留点空闲族人',
+        '连续守住 ' + streak + ' 次'
+      ]
+    };
+    await refreshOwnEconomy();
+    save();
+    renderModal();
+    render();
+    return rows;
+  }
+  const active = onlineState.activeRaids.find(r => new Date(r.expires_at || now).getTime() > now);
   if (!active) { state.incomingFriend = null; return []; }
   const key = active.resource;
   const startedAt = new Date(active.started_at || now).getTime();
@@ -642,7 +705,8 @@ export async function startFriendRaid(world, key, workers) {
     const result = await onlineState.db.rpc('tribe_async_raid', {
       p_defender_code: world.friendCode,
       p_resource: key,
-      p_workers: Math.max(1, Math.round(workers))
+      p_workers: Math.max(1, Math.round(workers)),
+      p_active_id: activeId
     });
     if (result.error) throw result.error;
     const data = Array.isArray(result.data) ? result.data[0] : result.data;

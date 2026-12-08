@@ -4,7 +4,7 @@ import { isPlainObject, state } from './state.ts';
 import { grantMuralFragment, raidPowerBonus } from './people.ts';
 import { batchReward, cap, clamp, gatherSeconds, idle, resourceByKey, rt, ui } from './core.ts';
 import { jobReward, save } from './save.ts';
-import { escHtml, startFriendRaid } from './online.ts';
+import { escHtml, refreshOwnEconomy, startFriendRaid } from './online.ts';
 import { grantCollectibles, rollCollectibles, seededRng } from './field.ts';
 import { render, toast } from './render.ts';
 import { renderModal } from './modal.ts';
@@ -165,7 +165,10 @@ export function resolveWorldTug(world, openResult = true) {
       state.stats.wins++;
       world.raids = (world.raids || 0) + 1;
       world.stolen = (world.stolen || 0) + loot;
-      state.resources[key] = Math.min(cap(), Math.max(0, Math.floor(Number(state.resources[key]) || 0)) + loot);
+      // v2：联机时服务端已加过战利品，客户端只展示并回读；仅本地调试/mock 模式才本地加。
+      if (!(onlineState.db && onlineState.profileReady)) {
+        state.resources[key] = Math.min(cap(), Math.max(0, Math.floor(Number(state.resources[key]) || 0)) + loot);
+      }
       world.resources[key] = Number.isFinite(Number(reply.defender_remaining))
         ? Math.max(0, Math.floor(Number(reply.defender_remaining)))
         : Math.max(0, Math.floor(Number(world.resources[key]) || 0) - loot);
@@ -189,6 +192,7 @@ export function resolveWorldTug(world, openResult = true) {
     world.nextAt = Date.now() + 3000 + Math.random() * 5000;
     state.worldsUpdated = Date.now();
     rt.raidBusy = false;
+    if (onlineState.db && onlineState.profileReady) refreshOwnEconomy().catch(() => {});
     save();
     render();
     const result = {

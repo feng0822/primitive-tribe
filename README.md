@@ -61,6 +61,16 @@ graph TD
 - 存档状态 `state` 通过 `setState` setter 跨模块重置。
 - 调试 / 回归接口统一挂在 `window.__primitiveDebug`。
 
+### 好友抢夺结算：服务端权威（v2）
+
+联机模式下好友抢夺的胜负与资源增减**全部由数据库函数裁决**，客户端只负责演出与只读展示：
+
+- `public.tribe_async_raid(p_defender_code, p_resource, p_workers, p_active_id)`：`plpgsql SECURITY DEFINER`，单事务内完成 ① 兵力钳制到攻击方服务端人口；② 守备按防守方服务端 `population/elites/village_level` 重算（不信任客户端上传值）；③ 概率判胜负；④ 双方 `resources` 原子增减（受仓库容量钳制）；⑤ 防守成功发放服务端奖励并累计 `defense_streak/guard_titles`；⑥ 写 `tribe_raids` 战报与 `tribe_active_raids` 结算回写（`status='settled'`，保留 `expires_at` 供防守方 12s 演出窗口）。
+- 客户端 `online.ts` 不再本地记账：`resolveWorldTug` / `pullRaids` 去掉本地加减，统一 `refreshOwnEconomy()` 回读自己行的权威资源；`pullActiveRaids` 拉取 active + settled，settled 行到窗口结束才弹服务端终局战报。
+- 45 秒同目标冷却、资源白名单、兵力上限均在函数内校验；`anon/authenticated` 仅授予该函数 EXECUTE。
+- 部署顺序：`sql-split/` 62 → 64 → 65 → 66 → 63 → 67（先删旧三参签名、加列，再建四参函数、授权）；整库脚本 `cloudbase-setup.sql` 已含同序 v2 block。
+- 单机 / mock 模式保留旧本地结算路径，三套 Playwright 回归不受影响。
+
 ## 目录结构
 
 ```
@@ -71,7 +81,9 @@ primitive-tribe-game/
 ├─ docs/images/          # README 截图
 ├─ dist/index.html       # 构建产物（单文件，发布用）
 ├─ index.html            # 根发布副本（= dist/index.html）
-├─ cloudbase-setup.sql   # 联机后端建表脚本
+├─ cloudbase-setup.sql   # 联机后端建表脚本（含 v2 结算 block）
+├─ sql-split/            # 控制台逐条执行脚本（62–67 为 v2 结算迁移）
+├─ tools/embed-assets/   # 发布单文件图片内嵌工具（embed_assets.py + cdn_map.json）
 ├─ vite.config.ts / tsconfig.json / package.json
 └─ RELEASE-v016.md       # 版本变更记录
 ```
@@ -100,7 +112,7 @@ npm test           # 跑全部 Playwright 回归（需先 build，且本机有 E
 - [x] ① 仓库化与文档
 - [x] ② Vite + TypeScript 模块化源码
 - [ ] ③ 单元测试 + GitHub Actions CI
-- [ ] ④ 服务端权威结算 + 权限 / 限流
+- [x] ④ 服务端权威结算（好友抢夺 v2：兵力钳制/守备重算/原子增减/防守奖励服务端化；限流含 45s 冷却）
 - [ ] ⑤ 性能 / 质量量化指标
 - [ ] ⑥ CI/CD 自动部署 + 错误监控
 

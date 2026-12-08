@@ -357,7 +357,7 @@ export function worldCardHtml(world) {
     fmt(world.resources[r.key]) + '</b></span>').join('');
   const news = !world.isFriend && world.news && Date.now() - (world.newsAt || 0) < 30 * 60000 ? world.news : '';
   const grudgeTag = !world.isFriend && (world.grudge || 0) > 0 ? ' · <b style="color:#ffb27a">记仇×' + world.grudge + '</b>' : '';
-  return '<button class="world-card photo' + (cooling ? '' : ' ready') + (world.isFriend ? ' friend-world' : '') + '" data-action="world-enter" data-id="' + world.id + '" style="background-image:linear-gradient(90deg,rgba(10,17,7,.84),rgba(10,17,7,.36) 58%,rgba(10,17,7,.78)),url(' + world.scene + ')">' +
+  return '<button class="world-card photo' + (cooling ? '' : ' ready') + (world.isFriend ? ' friend-world' : '') + '" data-action="world-enter" data-id="' + world.id + '" style="background-image:linear-gradient(90deg,rgba(10,17,7,.84),rgba(10,17,7,.36) 58%,rgba(10,17,7,.78)),url("' + world.scene + '")">' +
     '<span class="world-head"><span class="world-crest" style="background:' + world.color + '">' + escHtml(world.name.slice(0, 1)) + '</span>' +
     '<span class="world-meta"><span class="world-name">' + escHtml(world.name) + ' · Lv.' + world.level + '</span>' +
     '<span class="world-tag">' + (world.isFriend ? '好友 · ' : '酋长 ') + escHtml(world.chief) + ' · ' + escHtml(world.tier) + ' · 守备 ' + worldGuard(world) + ' 人' + grudgeTag + '</span></span></span>' +
