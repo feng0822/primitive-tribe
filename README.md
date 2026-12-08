@@ -101,6 +101,21 @@ npm test           # 跑全部 Playwright 回归（需先 build，且本机有 E
 
 回归覆盖三套：战报复仇 / 防守奖励、战力加成 / 邻居生态 / 签到、前期提速 / 经济曲线；`tests/run-all.js` 校验各结果 `errors` 为空，任一失败即非零退出。
 
+## 性能实测入档（改良项 4，2026-12-08）
+
+托管线上版（`index.html`，单文件 5.16MB 全贴图内嵌）双口径实测：
+
+| 口径 | 结果 |
+| --- | --- |
+| Lighthouse 13.7 mobile 模拟节流 | **9 分**（FCP 27.5s / LCP 27.6s / TBT 1.06s / CLS 0.78） |
+| Lighthouse 13.7 desktop preset | **35 分**（FCP 4.89s / LCP 4.90s / TBT 27ms / CLS 0.61） |
+| 真实无节流冷加载（Edge headless 新 context） | **FCP 2.54s / LCP 2.69s / load 3.31s**，传输 5.16MB |
+
+- **口径解释**：单文件内嵌全部贴图是"静态托管零依赖 + 离线可开"的部署取舍；模拟慢 4G 下 5.16MB 下载 + 解析成为瓶颈，真实网络首屏 2.5s 属可玩水平。分数与真实体验须分开读。
+- **已知缺陷入档（本次不修）**：CLS 0.61–0.78，加载期 canvas / 字体初始化引起布局偏移，列为后续优化项（路线图 ⑤ 的下一步）。
+- **复跑**：`node tools/perf/measure.cjs`（真实首屏，三站对照）；`tools/perf/lh_run.ps1` / `lhd_run.ps1`（Lighthouse 双 preset）。汇总 `tools/perf/perf-summary.json`；原始审计 JSON 见象棋仓库 `tools/perf/raw/`（chess.ai repo）。
+- 对照：象棋主站同口径 mobile 99 / desktop 100、真实 FCP 1.30s；象棋联机镜像 mobile 39 / desktop 54、真实 FCP 0.71s。
+
 ## 设计决策
 
 - **单文件发布、模块化源码**：发布产物保持一个 `index.html`，便于静态托管与离线打开；源码按领域分层，便于维护与面试讲解。
@@ -113,7 +128,7 @@ npm test           # 跑全部 Playwright 回归（需先 build，且本机有 E
 - [x] ② Vite + TypeScript 模块化源码
 - [ ] ③ 单元测试 + GitHub Actions CI
 - [x] ④ 服务端权威结算（好友抢夺 v2：兵力钳制/守备重算/原子增减/防守奖励服务端化；限流含 45s 冷却）
-- [ ] ⑤ 性能 / 质量量化指标
+- [x] ⑤ 性能 / 质量量化指标（2026-12-08 实测入档：Lighthouse 双 preset + 真实首屏；CLS 缺陷已定位列为下一优化项）
 - [ ] ⑥ CI/CD 自动部署 + 错误监控
 
 ## 声明
